@@ -30,6 +30,7 @@ Test categories can also be run distinctly:
 - Edit [greedy-overlay.json](static/greedy-overlay.json) not `greedy.json`. Use base IDs. When overriden, supply a `why` category to be used as an exported suffix.
 - Run `pnpm tool:materialize` to refresh generated files.
 - `null` in an override removes an optional field. Night order can reference a nightsheet ID. Unsuffixed copies night position. `-` and `+` adjust it one if it would not be in that position relative to the reference.
+- Greedier homebrew sets can use the same night-order references.
 
 ## Tools
 

@@ -22,17 +22,23 @@ import {
 	type DataSourcesManifest,
 } from './manifest.js';
 import scriptSchema from '../../schemas/script-schema.json';
-import scriptExtraSchema from '../../schemas/roles-schema.json';
+import greedierSchema from '../../schemas/greedier-schema.json';
 import jinxSchema from '../../schemas/jinx-schema.json';
 import { parseScriptFile } from '../model/script-document.js';
+import { nightOrderReferenceNames, resolveNightOrderReference } from '../night-order-reference.js';
 import { Catalog, OneToOneIdMap, NightOrderIndex } from './catalog.js';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 
 const validateScriptFile = ajv.compile<ScriptFile>(scriptSchema);
-const validateScriptExtraData = ajv.compile<ScriptFile>(scriptExtraSchema);
+const validateGreedierData = ajv.compile<ScriptFile>(greedierSchema);
 const validateJinxData = ajv.compile<JinxFile>(jinxSchema);
+
+type GreedierCharacterSource = Omit<CharacterEntry, 'firstNight' | 'otherNight'> & {
+	firstNight?: number | string;
+	otherNight?: number | string;
+};
 
 function assertSchemaValid(data: unknown, validate: ValidateFunction, sourceName: string): void {
 	if (validate(data)) {
@@ -120,6 +126,30 @@ function extractFilterableCharactersFromScriptFile(data: ScriptFile): CharacterE
 	return extracted;
 }
 
+/** Resolves night-order references in a Greedier character to integer positions. */
+export function resolveGreedierNightOrder(
+	character: GreedierCharacterSource,
+	nightsheet: Readonly<NightsheetFile>,
+	referenceNames: ReadonlyMap<string, string>,
+	sourceName: string,
+): CharacterEntry {
+	const { firstNight, otherNight, ...rest } = character;
+	const resolved: CharacterEntry = rest;
+	for (const [night, position] of [['firstNight', firstNight], ['otherNight', otherNight]] as const) {
+		if (position === undefined) continue;
+		resolved[night] = typeof position === 'number'
+			? position
+			: resolveNightOrderReference(
+				position,
+				nightsheet[night],
+				character.name,
+				referenceNames,
+				`${sourceName}: ${character.id}.${night}`,
+			);
+	}
+	return resolved;
+}
+
 async function fetchJsonSource(path: string, signal?: AbortSignal): Promise<unknown> {
 	const response = await fetch(path, { cache: 'no-store', signal });
 	if (!response.ok) {
@@ -197,7 +227,7 @@ export async function loadLatestJson(options: {
 
 	for (const source of manifest.greedierScripts) {
 		const parsed = parsedByPath.get(source.path);
-		assertSchemaValid(parsed, validateScriptExtraData, source.path);
+		assertSchemaValid(parsed, validateGreedierData, source.path);
 	}
 
 	const greedyDocument = parseScriptFile(greedyParsed as ScriptFile, greedyPath);
@@ -218,6 +248,13 @@ export async function loadLatestJson(options: {
 	const importedBaseRoles = rolesParsed.filter(
 		(entry) => entry.team !== 'loric' && entry.team !== 'traveller',
 	);
+	// Greedier references sort against the names exported in the Greedy script.
+	const nightOrderNames = nightOrderReferenceNames(
+		rolesParsed,
+		(greedyParsed as ScriptFile)
+			.filter(isCharacterEntry)
+			.map(({ id, name }) => ({ id: mappingFileParsed[id] ?? id, name })),
+	);
 
 	const greedierCharactersById = new Map<string, CatalogCharacter>();
 	const greedierCharacterSourceById = new Map<string, string>();
@@ -229,7 +266,8 @@ export async function loadLatestJson(options: {
 
 		const scriptEntries = greedierData as ScriptFile;
 		const sourceSet = source.sourceSet;
-		for (const character of extractFilterableCharactersFromScriptFile(scriptEntries)) {
+		for (const extracted of extractFilterableCharactersFromScriptFile(scriptEntries)) {
+			const character = resolveGreedierNightOrder(extracted, nightsheetParsed, nightOrderNames, source.path);
 			const existingSourcePath = greedierCharacterSourceById.get(character.id);
 			if (existingSourcePath) {
 				throw new Error(

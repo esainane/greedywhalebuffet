@@ -21,9 +21,14 @@
 		{
 			"fileMatch": [
 				"/static/roles.json",
-				"/static/greedier/*.json",
 			],
 			"url": "./schemas/roles-schema.json"
+		},
+		{
+			"fileMatch": [
+				"/static/greedier/*.json",
+			],
+			"url": "./schemas/greedier-schema.json"
 		},
 		{
 			"fileMatch": [

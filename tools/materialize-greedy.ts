@@ -9,7 +9,7 @@ import scriptSchema from '../schemas/script-schema.json';
 import rolesSchema from '../schemas/roles-schema.json';
 import exceptionalCharacters from '../static/exceptional-characters.json';
 import { CatalogEntry } from '../src/data/catalog-entry.js';
-import { NIGHT_ORDER_SPECIAL_NAMES } from '../src/legacy-night-order.js';
+import { nightOrderCollator, nightOrderReferenceNames, resolveNightOrderReference } from '../src/night-order-reference.js';
 import { formatNaturalList } from '../src/text-helpers.js';
 import type { CharacterEntry, MappingFile, MetaEntry, NightsheetFile, ScriptFile } from '../src/types.js';
 
@@ -35,28 +35,6 @@ ajv.addSchema(scriptSchema, 'script-schema.json');
 const validateExceptionalCharacters = ajv.compile<readonly string[]>(exceptionalCharactersSchema);
 
 const teams = ['townsfolk', 'outsider', 'minion', 'demon'];
-const collator = new Intl.Collator('en', { sensitivity: 'base' });
-
-function nightPosition(
-	position: NightPosition,
-	night: readonly string[],
-	label: string,
-	name: string,
-	namesById: ReadonlyMap<string, string>,
-): number | undefined {
-	if (position === null) return undefined;
-	if (typeof position === 'number') return position;
-	const match = /^([a-z0-9]+)([+-]?)$/.exec(position);
-	const referenceName = match ? namesById.get(match[1]) : undefined;
-	if (!match || referenceName === undefined) {
-		throw new Error(`${label}: invalid night-order reference "${position}".`);
-	}
-	const index = night.indexOf(match[1]);
-	if (index === -1) throw new Error(`${label}: "${match[1]}" is not in this night order.`);
-	const comparison = collator.compare(name, referenceName);
-	const offset = match[2] === '-' && comparison >= 0 ? -1 : match[2] === '+' && comparison <= 0 ? 1 : 0;
-	return index + 1 + offset;
-}
 
 export function materializeGreedy(
 	overlay: GreedyOverlay,
@@ -67,12 +45,11 @@ export function materializeGreedy(
 	const byId = new Map(roles.map((role) => [role.id, role]));
 	if (byId.size !== roles.length) throw new Error('roles.json contains duplicate IDs.');
 	const roleIds = new Set(byId.keys());
-	const namesById = new Map(Object.entries(NIGHT_ORDER_SPECIAL_NAMES));
-	for (const role of roles) {
+	const namesById = nightOrderReferenceNames(roles.map((role) => {
 		const changes = overlay.overrides[role.id]?.changes;
 		const abilityChanged = changes?.ability !== undefined && changes.ability !== role.ability;
-		namesById.set(role.id, changes?.name ?? `${role.name}${abilityChanged ? ' Ω' : ''}`);
-	}
+		return { id: role.id, name: changes?.name ?? `${role.name}${abilityChanged ? ' Ω' : ''}` };
+	}));
 	if (!validateExceptionalCharacters(exceptionalNames)) {
 		throw new Error(`exceptional-characters.json: ${ajv.errorsText(validateExceptionalCharacters.errors)}`);
 	}
@@ -111,7 +88,7 @@ export function materializeGreedy(
 
 	const entries: ScriptFile = [meta, syntheticById.get('choosechars')!];
 	const sorted = roles.filter((role) => teams.includes(role.team))
-		.sort((a, b) => teams.indexOf(a.team) - teams.indexOf(b.team) || collator.compare(a.name, b.name));
+		.sort((a, b) => teams.indexOf(a.team) - teams.indexOf(b.team) || nightOrderCollator.compare(a.name, b.name));
 	for (const role of sorted) {
 		const override = overlay.overrides[role.id];
 		if (!override) {
@@ -132,9 +109,11 @@ export function materializeGreedy(
 		}
 		for (const [key, value] of Object.entries(override.changes)) {
 			if (key === 'firstNight' || key === 'otherNight') {
-				const result = nightPosition(value as NightPosition, nightsheet[key], `${role.id}.${key}`, name, namesById);
-				if (result === undefined) delete copy[key];
-				else copy[key] = result;
+				const position = value as NightPosition;
+				if (position === null) delete copy[key];
+				else copy[key] = typeof position === 'number'
+					? position
+					: resolveNightOrderReference(position, nightsheet[key], name, namesById, `${role.id}.${key}`);
 			} else if (value === null) {
 				delete copy[key];
 			} else {

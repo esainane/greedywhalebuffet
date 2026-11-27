@@ -12,7 +12,7 @@ const repoRoot = path.resolve(here, '..');
 const staticRoot = path.join(repoRoot, 'static');
 
 const scriptSchemaPath = path.join(repoRoot, 'schemas', 'script-schema.json');
-const scriptExtraSchemaPath = path.join(repoRoot, 'schemas', 'roles-schema.json');
+const greedierSchemaPath = path.join(repoRoot, 'schemas', 'greedier-schema.json');
 const jinxSchemaPath = path.join(repoRoot, 'schemas', 'jinx-schema.json');
 const dataSourcesManifestPath = path.join(staticRoot, 'data_sources_manifest.json');
 
@@ -70,16 +70,16 @@ describe('data source schema validation', () => {
 		const ajv = new Ajv2020({ allErrors: true, strict: false });
 		addFormats(ajv);
 
-		const [scriptSchema, scriptExtraSchema, jinxSchema, manifestJson] = await Promise.all([
+		const [scriptSchema, greedierSchema, jinxSchema, manifestJson] = await Promise.all([
 			readJson(scriptSchemaPath),
-			readJson(scriptExtraSchemaPath),
+			readJson(greedierSchemaPath),
 			readJson(jinxSchemaPath),
 			readJson(dataSourcesManifestPath),
 		]);
 		const manifest = parseDataSourcesManifest(manifestJson);
 
 		const validateScript = ajv.compile(scriptSchema as AnySchemaObject);
-		const validateScriptExtra = ajv.compile(scriptExtraSchema as AnySchemaObject);
+		const validateGreedier = ajv.compile(greedierSchema as AnySchemaObject);
 		const validateJinx = ajv.compile(jinxSchema as AnySchemaObject);
 
 		const allSources = [...manifest.coreSources, ...manifest.greedierScripts];
@@ -92,7 +92,7 @@ describe('data source schema validation', () => {
 					assertValid(validateScript, payload, relativeFile, ajv);
 					break;
 				case 'roles':
-					assertValid(validateScriptExtra, payload, relativeFile, ajv);
+					assertValid(validateGreedier, payload, relativeFile, ajv);
 					break;
 				case 'jinx':
 					assertValid(validateJinx, payload, relativeFile, ajv);

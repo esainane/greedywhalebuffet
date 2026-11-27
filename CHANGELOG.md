@@ -5,6 +5,7 @@
 ### General
 
 - Major underlying changes to how the script is generated. Please report any issues you encounter!
+- Homebrew submissions can now name other characters to reference for night order.
 
 ### Character Updates
 

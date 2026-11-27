@@ -1,4 +1,5 @@
 import type { Catalog } from './data/catalog.js';
+import { NIGHT_ORDER_SPECIAL_NAMES } from './night-order-reference.js';
 import type { CharacterEntry, ScriptFile } from './types.js';
 
 export type Night = 'firstNight' | 'otherNight';
@@ -17,13 +18,6 @@ export type LegacyNightOrders = {
 };
 
 const ALWAYS_INCLUDED_IDS = new Set(['dusk', 'dawn', 'minioninfo', 'demoninfo']);
-
-export const NIGHT_ORDER_SPECIAL_NAMES: Readonly<Record<string, string>> = {
-	dusk: 'Dusk',
-	dawn: 'Dawn',
-	minioninfo: 'Minion Info',
-	demoninfo: 'Demon Info',
-};
 
 const ANSI_RESET = '\u001B[0m';
 const ANSI_BOLD = '\u001B[1m';

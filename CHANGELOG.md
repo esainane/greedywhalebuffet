@@ -6,6 +6,10 @@
 
 - Major underlying changes to how the script is generated. Please report any issues you encounter!
 
+### Character Updates
+
+- Cannibal: Now uses modern TPI flavor text.
+
 ## [v3.0.14] 2026-11-29
 
 ### Base Jinxes

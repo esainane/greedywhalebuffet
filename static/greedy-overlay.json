@@ -171,13 +171,7 @@
     },
     "cannibal": {
       "why": "clean",
-      "changes": {
-        "flavor": "If you are what you eat, then I am an innocent being!",
-        "reminders": [
-          "Lunch",
-          "Poisoned"
-        ]
-      }
+      "changes": {}
     },
     "courtier": {
       "why": "clean",

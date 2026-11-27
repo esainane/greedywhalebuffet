@@ -42,7 +42,7 @@ function buildExclusionRecord(
 
 	for (const entry of workspace.entries) {
 		const { id, name, alwaysInclude, filterable } = classifyEntry(workspace, entry);
-		if (!filterable || alwaysInclude || (id && exportableIds.has(id))) {
+		if (!filterable || alwaysInclude || (id && exportableIds.has(workspace.catalog.resolveBaseId(id)))) {
 			kept.push(entry);
 			continue;
 		}

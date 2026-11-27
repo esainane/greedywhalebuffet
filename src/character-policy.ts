@@ -1,20 +1,20 @@
 import type { Catalog } from './data/catalog.js';
 
 export const COMMON_BANNED_CHARACTER_IDS: readonly string[] = [
-	'alchemistclean',
+	'alchemist',
 	'atheist',
 	'bountyhunter',
-	'cultleaderclean',
-	'philosopherbalance',
-	'poppygrowerclean',
+	'cultleader',
+	'philosopher',
+	'poppygrower',
 	'snakecharmer',
-	'hereticclean',
+	'heretic',
 	'goon',
-	'pithagbalance',
-	'wizardclean',
-	'legionclean',
-	'leviathanclean',
-	'riotclean',
+	'pithag',
+	'wizard',
+	'legion',
+	'leviathan',
+	'riot',
 	'zombuul',
 ] as const;
 

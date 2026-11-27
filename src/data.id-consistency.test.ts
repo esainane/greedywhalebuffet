@@ -312,6 +312,9 @@ describe('static data ID consistency', () => {
 			if (mappedSourceIds.has(id)) {
 				issues.push(`greedier/*.json: defined id "${id}" overlaps id_mappings.json source ID`);
 			}
+			if (id.endsWith('custom') && baseRoleIds.has(id.slice(0, -'custom'.length))) {
+				issues.push(`greedier/*.json: defined id "${id}" overlaps an automatic expansion ID`);
+			}
 		}
 
 		assertNoIssues(issues, 'greedier script extras define overlapping IDs:');

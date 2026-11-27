@@ -1,5 +1,11 @@
 # Changelog
 
+## [v3.1.0] Unreleased
+
+### General
+
+- Major underlying changes to how the script is generated. Please report any issues you encounter!
+
 ## [v3.0.14] 2026-11-29
 
 ### Base Jinxes

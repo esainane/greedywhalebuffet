@@ -203,6 +203,7 @@ export class Catalog {
 		const tempEntry = new CatalogEntry(entry, this.resolveBaseId(entry.id), entry.id);
 		return {
 			...tempEntry.toSelectable(),
+			id: tempEntry.baseId,
 			sourceSet: this.greedierById.get(entry.id)?.sourceSet,
 		};
 	}

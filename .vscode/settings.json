@@ -8,6 +8,18 @@
 		},
 		{
 			"fileMatch": [
+				"/static/greedy-overlay.json",
+			],
+			"url": "./schemas/greedy-overlay-schema.json"
+		},
+		{
+			"fileMatch": [
+				"/static/exceptional-characters.json",
+			],
+			"url": "./schemas/exceptional-characters-schema.json"
+		},
+		{
+			"fileMatch": [
 				"/static/roles.json",
 				"/static/greedier/*.json",
 			],

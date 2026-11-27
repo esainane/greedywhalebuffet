@@ -96,7 +96,7 @@ describe('deriveGreedyDifferences', () => {
 
 		const differences = deriveGreedyDifferences(catalog);
 
-		expect(differences.map((entry) => entry.character.id)).toEqual(['alpha_greedy']);
+		expect(differences.map((entry) => entry.character.id)).toEqual(['alpha']);
 		expect(differences[0]?.officialAbility).toBe('Official Alpha ability');
 		expect(differences[0]?.greedyAbility).toBe('Greedy Alpha ability');
 	});
@@ -135,7 +135,7 @@ describe('deriveGreedyDifferences', () => {
 
 		const differences = deriveGreedyDifferences(catalog, { showNonAbilityDifferences: true });
 
-		expect(differences.map((entry) => entry.character.id)).toEqual(['alpha_greedy']);
+		expect(differences.map((entry) => entry.character.id)).toEqual(['alpha']);
 		expect(differences[0]?.officialFirstNight).toBe(2);
 		expect(differences[0]?.greedyFirstNight).toBe(4);
 		expect(differences[0]?.officialOtherNight).toBe(6);
@@ -178,7 +178,7 @@ describe('deriveGreedyDifferences', () => {
 
 		const differences = deriveGreedyDifferences(catalog, { showNonAbilityDifferences: true });
 
-		expect(differences.map((entry) => entry.character.id)).toEqual(['alpha_greedy']);
+		expect(differences.map((entry) => entry.character.id)).toEqual(['alpha']);
 		expect(differences[0]?.officialFirstNight).toBe(1);
 		expect(differences[0]?.greedyFirstNight).toBe(2);
 		expect(differences[0]?.officialOtherNight).toBe(1);

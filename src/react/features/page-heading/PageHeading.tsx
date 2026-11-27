@@ -4,6 +4,8 @@ import { RichText } from '../../shared/richText.js';
 import { RichCharacterReference } from '../../../types.js';
 import { HelpBubble } from '../../components/HelpBubble.js';
 import { PLAYER_RESPONSIBILITIES, STORYTELLER_RESPONSIBILITIES } from './coc-policy.js';
+import exceptionalCharacters from '../../../../static/exceptional-characters.json';
+import { formatNaturalList } from '../../../text-helpers.js';
 
 export function PageHeading(): React.JSX.Element {
 	const catalog = useCatalog();
@@ -52,7 +54,7 @@ export function PageHeading(): React.JSX.Element {
 						label="Explicitly exceptional"
 						helpText={<>
 							<p><RichText
-								text="Characters explicitly considered exceptional: Atheist, Alchemist, Magician, Philosopher, Poppy Grower, Heretic, Legion, and Lil' Monsta."
+								text={`Characters explicitly considered exceptional: ${formatNaturalList(exceptionalCharacters, 'and')}.`}
 								characters={characters}
 							/></p>
 						</>}

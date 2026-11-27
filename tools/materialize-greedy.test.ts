@@ -1,0 +1,130 @@
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import exceptionalCharacters from '../static/exceptional-characters.json';
+import { formatNaturalList } from '../src/text-helpers.js';
+import type { CharacterEntry, NightsheetFile, ScriptFile } from '../src/types.js';
+import { materializeGreedy, materializeGreedyFiles, type GreedyOverlay } from './materialize-greedy.js';
+
+const role = (id: string, team = 'townsfolk'): CharacterEntry => ({
+	id, name: id, team, ability: 'Original ability', edition: 'tb', setup: false, reminders: [],
+});
+const synthetic = ['choosechars', 'choosetravs', 'dealerschoice', 'choosecharsdummy'].map((id) => role(id));
+const roles = [role('alpha'), role('beta'), role('gardener', 'loric')];
+const nightsheet: NightsheetFile = { firstNight: ['dusk', 'alpha', 'beta'], otherNight: ['dusk', 'beta'] };
+const exceptionalNames = ['alpha', 'beta'];
+
+function overlay(): GreedyOverlay {
+	return {
+		meta: { id: '_meta', name: 'Test', bootlegger: ['Exceptional: {exceptionalCharacters}.'] },
+		synthetic,
+		overrides: { alpha: { why: 'balance', changes: { ability: 'Changed ability', firstNight: 'beta-', otherNight: null } } },
+	};
+}
+
+describe('materialize greedy script', () => {
+	it('derives IDs, names, images and relative night order while leaving unchanged roles as IDs', () => {
+		const result = materializeGreedy(overlay(), roles, nightsheet, exceptionalNames);
+		expect(result.script[0]).toMatchObject({ bootlegger: ['Exceptional: alpha or beta.'] });
+		expect(result.script).toContain('beta');
+		expect(result.script).toContainEqual(expect.objectContaining({
+			id: 'alphabalance', name: 'alpha Ω', ability: 'Changed ability', firstNight: 3,
+			image: ['https://greedy.antihype.space/icons/tb/alpha_g.webp', 'https://greedy.antihype.space/icons/tb/alpha_e.webp'],
+		}));
+		const alpha = result.script.find((entry) => typeof entry === 'object' && entry.id === 'alphabalance');
+		expect(alpha).not.toHaveProperty('otherNight');
+		expect(result.mappings).toEqual({ alphabalance: 'alpha' });
+	});
+
+	it('uses the supplied names without resolving them through official roles', () => {
+		const result = materializeGreedy(overlay(), roles, nightsheet, ['alpha', 'Another character']);
+		expect(result.script[0]).toMatchObject({ bootlegger: ['Exceptional: alpha or Another character.'] });
+	});
+
+	it('rejects empty, blank or duplicate exceptional names', () => {
+		for (const names of [[], [' '], ['alpha', 'alpha']]) {
+			expect(() => materializeGreedy(overlay(), roles, nightsheet, names)).toThrow('exceptional-characters.json');
+		}
+	});
+
+	it('rejects unknown night references and collisions with official IDs', () => {
+		const data = overlay();
+		data.overrides.alpha.changes.firstNight = 'missing+';
+		expect(() => materializeGreedy(data, roles, nightsheet, exceptionalNames)).toThrow('invalid night-order reference');
+		data.overrides.alpha.changes.firstNight = 'beta+';
+		expect(() => materializeGreedy(data, [...roles, role('alphabalance')], nightsheet, exceptionalNames)).toThrow('collides');
+	});
+
+	it('rejects references absent from that night', () => {
+		const data = overlay();
+		data.overrides.alpha.changes.otherNight = 'alpha';
+		expect(() => materializeGreedy(data, roles, nightsheet, exceptionalNames)).toThrow('not in this night order');
+	});
+
+	it('supports pseudo-ID references and numeric night positions', () => {
+		const data = overlay();
+		data.overrides.alpha.changes.firstNight = 'dusk+';
+		data.overrides.alpha.changes.otherNight = 7;
+		const result = materializeGreedy(data, roles, nightsheet, exceptionalNames);
+		expect(result.script).toContainEqual(expect.objectContaining({
+			id: 'alphabalance', firstNight: 2, otherNight: 7,
+		}));
+	});
+
+	it.each([
+		{ name: 'Alpha', reference: 'beta-', expected: 3 },
+		{ name: 'Zulu', reference: 'beta-', expected: 2 },
+		{ name: 'Zulu', reference: 'beta+', expected: 3 },
+		{ name: 'Alpha', reference: 'beta+', expected: 4 },
+		{ name: 'beta', reference: 'beta-', expected: 2 },
+		{ name: 'beta', reference: 'beta+', expected: 4 },
+		{ name: 'Zulu', reference: 'beta', expected: 3 },
+	])('places $name at $reference using integer slot $expected', ({ name, reference, expected }) => {
+		const data = overlay();
+		data.overrides.alpha.changes.firstNight = reference;
+		data.overrides.alpha.changes.name = name;
+		const result = materializeGreedy(data, roles, nightsheet, exceptionalNames);
+		expect(result.script).toContainEqual(expect.objectContaining({
+			id: 'alphabalance', firstNight: expected,
+		}));
+	});
+
+	it('uses overridden reference names for alphabetical ties', () => {
+		const data = overlay();
+		data.overrides.beta = { why: 'qol', changes: { name: 'Zulu' } };
+		data.overrides.alpha.changes.name = 'Middle';
+		const result = materializeGreedy(data, roles, nightsheet, exceptionalNames);
+		expect(result.script).toContainEqual(expect.objectContaining({
+			id: 'alphabalance', firstNight: 3,
+		}));
+	});
+
+	it('uses the checked-in source for the bootlegger without overwriting it', async () => {
+		const root = await mkdtemp(path.join(tmpdir(), 'gwb-materialize-'));
+		try {
+			const staticRoot = path.join(root, 'static');
+			const sourceRoot = fileURLToPath(new URL('../static/', import.meta.url));
+			await mkdir(staticRoot);
+			await Promise.all(['greedy-overlay.json', 'roles.json', 'nightsheet.json'].map((file) =>
+				copyFile(path.join(sourceRoot, file), path.join(staticRoot, file)),
+			));
+			const sourceFile = path.join(staticRoot, 'exceptional-characters.json');
+			const sourceText = JSON.stringify(exceptionalCharacters);
+			await writeFile(sourceFile, sourceText);
+
+			await materializeGreedyFiles(root);
+
+			expect(await readFile(sourceFile, 'utf8')).toBe(sourceText);
+			const script = JSON.parse(await readFile(path.join(staticRoot, 'greedy.json'), 'utf8')) as ScriptFile;
+			expect(script[0]).toMatchObject({
+				bootlegger: expect.arrayContaining([
+					expect.stringContaining(formatNaturalList(exceptionalCharacters, 'or')),
+				]),
+			});
+		} finally {
+			await rm(root, { recursive: true, force: true });
+		}
+	});
+});

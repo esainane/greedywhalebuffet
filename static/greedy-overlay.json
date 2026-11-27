@@ -1,0 +1,852 @@
+{
+  "meta": {
+    "id": "_meta",
+    "name": "Greedy Whalebuffet+ v3.1.0-pre (edited by Sai)",
+    "author": "kianu",
+    "almanac": "https://greedy.antihype.space/",
+    "background": "https://greedy.antihype.space/img/bg.webp",
+    "hideTitle": true,
+    "logo": "https://greedy.antihype.space/img/empty.webp",
+    "bootlegger": [
+      "Generated at https://greedy.antihype.space/. Link on the script title atop the character sheet.",
+      "Each player chooses at least two non-exceptional Townsfolk, Outsiders, Minions, and Demons. These are used for a valid setup.",
+      "Exceptional characters alter alignment, add Evil, or are {exceptionalCharacters}. Others may be declared exceptional.",
+      "Choosing Amnesiac, Choirboy, Village Idiot, Kazali, or Legion may cause some players to receive characters not chosen.",
+      "Delusional characters (Drunk, Lunatic, and Marionette) cannot be chosen, but may be assigned. Hermit may be assigned with Lunatic or Drunk abilities.",
+      "The Demon receives no bluffs.",
+      "Characters marked Ω are changed."
+    ]
+  },
+  "synthetic": [
+    {
+      "id": "choosechars",
+      "name": "Choose your characters",
+      "image": [
+        "https://greedy.antihype.space/icons/loric/bootlegger.webp"
+      ],
+      "team": "townsfolk",
+      "ability": "Choose what you want to play. Choose at least 2 non-exceptional characters of each type: Townsfolk, Outsider, Minion, and Demon. You learn your actual character before the game starts.",
+      "flavor": "Trust, I am that bitch. -Kianu",
+      "firstNight": 1,
+      "firstNightReminder": "Choose at least 2 non-exceptional characters of each type.",
+      "reminders": [
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Dealer's Choice",
+        "Repick",
+        "Repick",
+        "Repick",
+        "Repick",
+        "Repick",
+        "Repick",
+        "Repick",
+        "Repick",
+        "Repick",
+        "Repick"
+      ],
+      "special": [
+        {
+          "type": "selection",
+          "name": "bag-duplicate"
+        },
+        {
+          "type": "signal",
+          "name": "card",
+          "value": "2+ non-exceptional per type, most wanted first"
+        },
+        {
+          "type": "signal",
+          "name": "card",
+          "value": "More characters please! See Bootlegger"
+        },
+        {
+          "type": "signal",
+          "name": "player",
+          "value": "Dealer's Choice"
+        }
+      ]
+    },
+    {
+      "id": "choosetravs",
+      "name": "Choose a Traveller",
+      "team": "traveller",
+      "ability": "Choose a Traveller character to become.",
+      "firstNight": 1,
+      "firstNightReminder": "The Traveller player chooses a character.",
+      "special": [
+        {
+          "type": "selection",
+          "name": "bag-duplicate"
+        },
+        {
+          "type": "signal",
+          "name": "card"
+        }
+      ]
+    },
+    {
+      "id": "dealerschoice",
+      "name": "Dealer's Choice",
+      "image": [
+        "https://greedy.antihype.space/icons/greedier/dealerschoice.webp"
+      ],
+      "team": "fabled",
+      "ability": "During setup, a player may choose Dealer's Choice to allow the Storyteller to assign them any character. They may still describe the style of character they would prefer, or name anything they do not want.",
+      "flavor": "I got $5 saying Iceni is the Wraith. $20 saying he's the King.",
+      "firstNight": 23,
+      "firstNightReminder": "Skip bluffs in Demon info. Ask all evil players what they plan to mechanically bluff as, for the Dreamer, similar abilities, or what droisoning should reinforce.",
+      "reminders": [
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes",
+        "2 Votes"
+      ],
+      "special": [
+        {
+          "type": "vote",
+          "name": "multiplier",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "choosecharsdummy",
+      "name": "Choose your characters",
+      "image": [
+        "https://greedy.antihype.space/icons/loric/bootlegger.webp"
+      ],
+      "team": "traveller",
+      "ability": "This is a dummy duplicate of Choose your characters, so that Minions and Demons can be asked what they are mechanically bluffing as, without this cluttering the main Choose your characters night interface.",
+      "flavor": "When we get the option to hide signal cards, this will be merged back into the main Choose your characters.",
+      "special": [
+        {
+          "type": "signal",
+          "name": "card",
+          "value": "Who are you mechanically bluffing as?",
+          "global": "minion"
+        },
+        {
+          "type": "signal",
+          "name": "card",
+          "value": "Who are you mechanically bluffing as?",
+          "global": "demon"
+        }
+      ]
+    }
+  ],
+  "overrides": {
+    "alchemist": {
+      "why": "clean",
+      "changes": {
+        "flavor": "I wanna be different so badly, but I ALWAYSSSS choose Alchemist -Literally Everyone",
+        "remindersGlobal": [
+          "Is the Alchemist",
+          "Is the Alchemist",
+          "Is the Alchemist",
+          "Is the Alchemist",
+          "Is the Alchemist",
+          "Is the Alchemist",
+          "Is the Alchemist"
+        ],
+        "setup": true
+      }
+    },
+    "cannibal": {
+      "why": "clean",
+      "changes": {
+        "flavor": "If you are what you eat, then I am an innocent being!",
+        "reminders": [
+          "Lunch",
+          "Poisoned"
+        ]
+      }
+    },
+    "courtier": {
+      "why": "clean",
+      "changes": {
+        "ability": "Twice per game, at night, choose a different character: they are drunk for 3 nights & 3 days.",
+        "flavor": "Remember kids, alcohol is poison, and royalty doesn't have to follow the rules! -Aloe",
+        "reminders": [
+          "Drunk 1",
+          "Drunk 1",
+          "Drunk 2",
+          "Drunk 2",
+          "Drunk 3",
+          "Drunk 3",
+          "No Ability",
+          "1 Use Left"
+        ]
+      }
+    },
+    "cultleader": {
+      "why": "clean",
+      "changes": {
+        "ability": "Each night, you become the alignment of an alive neighbor. If all good players choose to join your cult, your team wins. If you die at night, become good.",
+        "flavor": "I'd like to start the cult of chaos. -Evan (Evil Twin)",
+        "otherNightReminder": "The Cult Leader might change alignment. If the Cult Leader dies at any time tonight, they become good. If they changed, show the *YOU ARE* info token & give a thumb signal."
+      }
+    },
+    "engineer": {
+      "why": "balance",
+      "changes": {
+        "ability": "Once per game, during the day, visit the Storyteller to learn a number of in-play Minion or Demon characters equal to the Day.",
+        "flavor": "day 3: goblin, goblin, scarlet woman - Benny's the Kazali -the engineer",
+        "firstNightReminder": null,
+        "otherNightReminder": null,
+        "firstNight": null,
+        "otherNight": null
+      }
+    },
+    "flowergirl": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Er is geen probleem, er is geen aanpak nodig, het beste ding is om niets te doen, het is irrelevant en iedereen moet het vergeten. -Victor_ian"
+      }
+    },
+    "huntsman": {
+      "why": "clean",
+      "changes": {
+        "ability": "You start knowing an in-play Outsider. They can't change character from other abilities. Once per game, at night, choose a player: that Outsider, if chosen, becomes a not-in-play good Townsfolk. [+0 or +1 Outsider]",
+        "flavor": "You don't get to be the Heretic -TrappedCosmos",
+        "firstNightReminder": "Show an Outsider token. The Huntsman might choose a player. :reminder: If they chose the Outsider they learned: Put the Huntsman to sleep. Wake the target. Show the *YOU ARE* info token & their new character token.",
+        "otherNightReminder": "The Huntsman might choose a player. :reminder: If they chose the Outsider they learned: Put the Huntsman to sleep. Wake the target. Show the *YOU ARE* info token & their new character token.",
+        "reminders": [
+          "Target",
+          "No Ability"
+        ]
+      }
+    },
+    "magician": {
+      "why": "clean",
+      "changes": {
+        "flavor": "No I don't think I will. -Mole"
+      }
+    },
+    "mathematician": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Math is like clocktower. You don't know what you're trying to do, nor do you know how to accomplish it. And yet, you succeed -iexistlol",
+        "reminders": [
+          "Abnormal",
+          "Abnormal",
+          "Abnormal",
+          "Abnormal",
+          "Abnormal",
+          "Abnormal",
+          "Abnormal",
+          "Abnormal",
+          "Abnormal"
+        ]
+      }
+    },
+    "mayor": {
+      "why": "balance",
+      "changes": {
+        "edition": "gwb",
+        "ability": "If only 3 players live (Travellers don't count) & no execution occurs, your team wins. If you die at night, another player might die instead.",
+        "flavor": "Entrust in my rightfully elected position against the dark ages that fall before us. You do not recall your vote? Don't worry about it; for I am the legitimate, healthy, and fairly elected Mayor of this town. Putting trust in politics has never failed you before."
+      }
+    },
+    "philosopher": {
+      "why": "balance",
+      "changes": {
+        "ability": "Once per game, at night, choose a good character: gain that ability. You may be told to reconsider. If this happens 3 times, become drunk.",
+        "flavor": "If one thing in life is real, it's beer. In pursuit of others achievements, we lose sight of our own desires. -Kianu",
+        "firstNightReminder": "The Philosopher might choose a character. Tell them to reconsider if the ability isn't helpful to their team, or ruins the game's balance. If this happens a third time, drunk them. If necessary, swap their character token. :reminder:",
+        "otherNightReminder": "The Philosopher might choose a character. Tell them to reconsider if the ability isn't helpful to their team, or ruins the game's balance. If this happens a third time, drunk them. If necessary, swap their character token. :reminder:",
+        "remindersGlobal": [
+          "Is the Philosopher",
+          "Is the Philosopher",
+          "Is the Philosopher",
+          "Is the Philosopher",
+          "Is the Philosopher"
+        ]
+      }
+    },
+    "poppygrower": {
+      "why": "clean",
+      "changes": {
+        "ability": "Minions & Demons do not know each other. If you die, even if drunk or poisoned, they learn who each other are that night.",
+        "flavor": "We’re doing poppy’s on the dance floor! I feel the rush & I’m pissing all over this stage tonight! -Satyr",
+        "firstNightReminder": "Skip Minion Info and Demon Info.",
+        "otherNightReminder": "If the Poppy Grower died today or tonight, run Minion Info and Demon Info."
+      }
+    },
+    "preacher": {
+      "why": "clean",
+      "changes": {
+        "flavor": "People are getting too loud. -Al-Hadashi",
+        "reminders": [
+          "No Ability",
+          "No Ability",
+          "No Ability",
+          "No Ability",
+          "No Ability",
+          "No Ability"
+        ]
+      }
+    },
+    "princess": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Embarassssinngggggg -Spectrum",
+        "reminders": [
+          "Doesn't Kill",
+          "JINX: Zombuul Kill"
+        ]
+      }
+    },
+    "soldier": {
+      "why": "clean",
+      "changes": {
+        "ability": "You are safe from the Demon. Each night, if your ability protected you, you learn this.",
+        "flavor": "As The Spy said to the Heretic, as Mole said to Al-Hadashi, as people believing I’m not the Wraith… No. -Iceni",
+        "firstNight": 75,
+        "firstNightReminder": "If the Soldier was protected, wake them and nod.",
+        "otherNight": 94,
+        "otherNightReminder": "If the Soldier was protected, wake them and nod.",
+        "reminders": [
+          "Protected"
+        ]
+      }
+    },
+    "butler": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Breathe, Identify the problem, Tea break, Consider your options, Handle it. B.I.T.C.H -Alfred Pennyworth",
+        "reminders": [
+          "Master!",
+          "Master!",
+          "Master!",
+          "Master!",
+          "Master!"
+        ]
+      }
+    },
+    "damsel": {
+      "why": "quote",
+      "changes": {
+        "edition": "carousel",
+        "flavor": "I'm a strong independent woman, who just happens to be a man. -Soril",
+        "setup": false
+      }
+    },
+    "drunk": {
+      "why": "clean",
+      "changes": {
+        "flavor": "I may be drunk, but I didn't drink an ounce of beer! Somehow? -Spectrum",
+        "remindersGlobal": [
+          "Is the Drunk",
+          "Is the Drunk",
+          "Is the Drunk",
+          "Is the Drunk",
+          "Is the Drunk",
+          "Is the Drunk",
+          "Is the Drunk",
+          "Is the Drunk"
+        ],
+        "special": [
+          {
+            "type": "reveal",
+            "name": "replace-character"
+          },
+          {
+            "type": "selection",
+            "name": "bag-disabled"
+          }
+        ]
+      }
+    },
+    "hatter": {
+      "why": "clean",
+      "changes": {
+        "ability": "If you die, at night, choose Minions or Demons. They may choose new characters of the same type to be.",
+        "flavor": "10/6 is a much greater number than 6 - 7  -Soril",
+        "otherNightReminder": "If the Hatter died, wake the Hatter. They point to either Minions or Demons. Put the Hatter to sleep. Wake each player of the type they chose. Each may choose a new character. If they do, show the *YOU ARE* token & their new character token.",
+        "reminders": [
+          "Tea Party Tonight",
+          "Tea Party Tonight",
+          "Tea Party Tonight",
+          "Tea Party Tonight",
+          "Tea Party Tonight",
+          "Tea Party Tonight",
+          "Tea Party Tonight",
+          "Tea Party Tonight"
+        ]
+      }
+    },
+    "heretic": {
+      "why": "clean",
+      "changes": {
+        "ability": "Whoever wins, loses & whoever loses, wins. If only evil players are alive, evil wins (so good wins). This ability works even if you are dead.",
+        "flavor": "I swear if it's a Heretic game. -Mole"
+      }
+    },
+    "hermit": {
+      "why": "clean",
+      "changes": {
+        "ability": "You have 3 Outsider abilities. You know each, even if drunk or poisoned. [-0 or -1 Outsider]",
+        "flavor": "Goon Goon Goon! - Satyr",
+        "firstNight": 11,
+        "firstNightReminder": "If the Hermit does not have the Drunk or Lunatic abilities, wake the Hermit. Show the character token of each ability they have. Run any Outsider abilities the Hermit has.",
+        "otherNight": 4,
+        "otherNightReminder": "Run any Outsider abilities the Hermit has.",
+        "reminders": [
+          "X Outsider Reminder",
+          "X Outsider Reminder",
+          "X Outsider Reminder",
+          "X Outsider Reminder",
+          "X Outsider Reminder",
+          "Y Outsider Reminder",
+          "Y Outsider Reminder",
+          "Y Outsider Reminder",
+          "Y Outsider Reminder",
+          "Y Outsider Reminder"
+        ],
+        "remindersGlobal": [
+          "Is the Hermit",
+          "Is the Hermit",
+          "Is the Hermit",
+          "Is the Hermit",
+          "Is the Hermit",
+          "Is the Hermit"
+        ],
+        "special": [
+          {
+            "type": "reveal",
+            "name": "replace-character"
+          }
+        ]
+      }
+    },
+    "lunatic": {
+      "why": "clean",
+      "changes": {
+        "flavor": "If I'm the Lunatic I'm gonna be very angry -Sam",
+        "reminders": [
+          "Chosen",
+          "Chosen",
+          "Chosen",
+          "Seen Minion",
+          "Seen Minion",
+          "Seen Minion",
+          "Seen Minion",
+          "Seen Minion"
+        ],
+        "remindersGlobal": [
+          "Is the Lunatic",
+          "Is the Lunatic",
+          "Is the Lunatic",
+          "Is the Lunatic",
+          "Is the Lunatic",
+          "Is the Lunatic"
+        ],
+        "special": [
+          {
+            "type": "reveal",
+            "name": "replace-character"
+          },
+          {
+            "type": "selection",
+            "name": "bag-disabled"
+          }
+        ]
+      }
+    },
+    "plaguedoctor": {
+      "why": "clean",
+      "changes": {
+        "flavor": "You're all my marionettes now."
+      }
+    },
+    "recluse": {
+      "why": "fun",
+      "changes": {
+        "ability": "You might register as any alignment & character, even if dead.",
+        "flavor": "I love men -You know who."
+      }
+    },
+    "snitch": {
+      "why": "fun",
+      "changes": {
+        "ability": "Each Minion starts knowing a different in-play good character.",
+        "flavor": "It was Al-Hadashi -Taken Kianu",
+        "firstNightReminder": "Wake each Minion. Show each a different in-play good character token.",
+        "reminders": [
+          "Know",
+          "Know",
+          "Know",
+          "Know",
+          "Know",
+          "Know"
+        ]
+      }
+    },
+    "sweetheart": {
+      "why": "fun",
+      "changes": {
+        "ability": "When you die, 1 player is drunk from now on. When dead, you may guess which (once). If correct, all players learn you are the Sweetheart tonight.",
+        "flavor": "My heart will go on! *Penny whistle solo*. -Miss Chief",
+        "otherNightReminder": "If the Sweetheart died, a player became drunk immediately. If you haven't done this yet, do so now. :reminder: If the Sweetheart made a correct guess when dead, wake each player. Show them *THIS PLAYER IS* info token & the Sweetheart token.",
+        "reminders": [
+          "Drunk",
+          "Guess Used"
+        ]
+      }
+    },
+    "boffin": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Sometimes the questions are complicated and the answers are simple. -Dr. Seuss"
+      }
+    },
+    "cerenovus": {
+      "why": "clean",
+      "changes": {
+        "flavor": "what are you on about, im definitely the politician, yep, nothing to see here - SereNOvus Shrek",
+        "reminders": [
+          "Mad",
+          "Mad",
+          "Mad",
+          "Mad",
+          "Mad",
+          "Mad",
+          "Mad"
+        ]
+      }
+    },
+    "eviltwin": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Yeah that’s my Twinnem, Go best friend! -Mattoo"
+      }
+    },
+    "goblin": {
+      "why": "quote",
+      "changes": {
+        "edition": "carousel",
+        "flavor": "Wallahi we are cooked. -Hashirlol",
+        "setup": false
+      }
+    },
+    "marionette": {
+      "why": "clean",
+      "changes": {
+        "flavor": "I would like to Wizard wish that everyone must tell one of their neighbors they're their Marionette. -Drazhar",
+        "remindersGlobal": [
+          "Is the Marionette",
+          "Is the Marionette",
+          "Is the Marionette",
+          "Is the Marionette",
+          "Is the Marionette",
+          "Is the Marionette"
+        ],
+        "special": [
+          {
+            "type": "reveal",
+            "name": "replace-character"
+          },
+          {
+            "type": "selection",
+            "name": "bag-disabled"
+          }
+        ]
+      }
+    },
+    "organgrinder": {
+      "why": "qol",
+      "changes": {
+        "edition": "carousel",
+        "setup": false,
+        "special": [
+          {
+            "type": "vote",
+            "name": "hidden"
+          },
+          {
+            "type": "signal",
+            "name": "card",
+            "value": "Be drunk today?"
+          }
+        ]
+      }
+    },
+    "pithag": {
+      "why": "balance",
+      "changes": {
+        "ability": "Each other night*, you may choose a player & a character they become (if not in play). If a potential evil-making character or Demon is made, deaths tonight are arbitrary.",
+        "flavor": "Its definetly not a Vortox game... yet -Fleuris",
+        "otherNightReminder": "If the Pit-Hag did not use their ability last night, wake the Pit-Hag. They might choose a player & a character. :reminder: If they chose a character that is not in play: Put the Pit-Hag to sleep. Wake the target. Show the *YOU ARE* token & their new character token.",
+        "reminders": [
+          "Cooldown"
+        ]
+      }
+    },
+    "psychopath": {
+      "why": "balance",
+      "changes": {
+        "ability": "If 5 or more players live (Travellers don't count), each day, before nominations, you may publicly choose a player: they die. If executed, you only die if you lose roshambo.",
+        "flavor": "My weapon of choice? Old man farts. -Jyraphe",
+        "reminders": [
+          "No Axe!"
+        ]
+      }
+    },
+    "scarletwoman": {
+      "why": "clean",
+      "changes": {
+        "flavor": "The first person to say \"Smooch\" at me will get to pick the quote! You can only choose 1 quote.",
+        "remindersGlobal": [
+          "Is the Demon",
+          "Is the Demon",
+          "Is the Demon",
+          "Is the Demon"
+        ],
+        "special": [
+          {
+            "type": "reveal",
+            "name": "replace-character"
+          }
+        ],
+        "reminders": null
+      }
+    },
+    "spy": {
+      "why": "clean",
+      "changes": {
+        "flavor": "The world's greatest actor doesn't need a stage... -Soril"
+      }
+    },
+    "summoner": {
+      "why": "clean",
+      "changes": {
+        "ability": "On the 3rd night, choose a player: they become an evil Demon of your choice. If not, you learn this, and are asked to reconsider. [No Demon]",
+        "flavor": "With this treasure, I summon… -Chara",
+        "otherNightReminder": "Change the Summoner reminder token to the relevant night. :reminder: If it's night 2, ask the Summoner if they want to create a Pukka. If it is night 3, the Summoner chooses a player & a Demon character. If any part of a summoning would fail, shake your head, and let them choose again. Put the Summoner to sleep. Wake the target. Show the *YOU ARE* and Demon tokens & give a thumbs-down.",
+        "reminders": [
+          "Night 1",
+          "Night 2",
+          "Night 3",
+          "Summoned"
+        ],
+        "firstNightReminder": null,
+        "setup": null,
+        "firstNight": null
+      }
+    },
+    "vizier": {
+      "why": "clean",
+      "changes": {
+        "flavor": "No thank youuu -Reece",
+        "firstNightReminder": "If no Alsaahir or Investigator is in play: Announce which player is the Vizier.",
+        "reminders": [
+          "Vizier",
+          "Vizier"
+        ],
+        "special": [
+          {
+            "name": "public",
+            "type": "reminder"
+          }
+        ]
+      }
+    },
+    "widow": {
+      "why": "clean",
+      "changes": {
+        "flavor": "The first person to say \"Widowmaker\" at me will get to pick the quote! You can only choose 1 quote.",
+        "reminders": [
+          "Know",
+          "Know",
+          "Poisoned",
+          "Poisoned"
+        ],
+        "remindersGlobal": null
+      }
+    },
+    "wizard": {
+      "why": "clean",
+      "changes": {
+        "ability": "Once per game, choose to make a wish. If granted, it might have a price & leave a clue as to its nature. You may be told to reconsider. If this happens 3 times, become a different character.",
+        "flavor": "Madam Morrible-- MM, flip it around? Wicked Witch!! -Orpheus",
+        "firstNightReminder": "Do whatever needs to be done to satisfy the Wizard's ability. If they make an inappropriate wish, add a \"Bruh\" reminder token next to them. :reminder: At 3 Bruhs, turn them into a character of the same type.",
+        "otherNightReminder": "Do whatever needs to be done to satisfy the Wizard's ability. If they make an inappropriate wish, add a \"Bruh\" reminder token next to them. :reminder: At 3 Bruhs, turn them into a character of the same type.",
+        "reminders": [
+          "Bruh 1",
+          "Bruh 2",
+          "Bruh 3",
+          "?",
+          "?",
+          "?",
+          "?",
+          "?",
+          "?",
+          "?"
+        ]
+      }
+    },
+    "wraith": {
+      "why": "clean",
+      "changes": {
+        "flavor": "I am Iceni."
+      }
+    },
+    "alhadikhia": {
+      "why": "balance",
+      "changes": {
+        "ability": "Each night*, you may choose 3 players (not another Demon; all players learn who): each silently chooses to live or die, but if all live, all die.",
+        "flavor": "This is for all my demons who don’t get hyped enough"
+      }
+    },
+    "kazali": {
+      "why": "clean",
+      "changes": {
+        "ability": "Each night*, choose a player: they die. [You choose which players are which Minions. You may be told to reconsider Minion choices. -? to +? Outsiders]",
+        "flavor": "Let's lock in besties. -Nic",
+        "firstNightReminder": "The Kazali chooses which players are which Minions. Deny their Minion choices until the game is balanced. Wake each target. Show the *YOU ARE* and Minion tokens & give a thumbs-down."
+      }
+    },
+    "legion": {
+      "why": "clean",
+      "changes": {
+        "flavor": "It's an Atheist game. Also, Orpheus is my evil twin. -Spectrum",
+        "reminders": [
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "About to Die"
+        ]
+      }
+    },
+    "leviathan": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Don't worry it's just a Wizard wish. -The Politician",
+        "otherNight": "kazali",
+        "otherNightReminder": "The Leviathan chooses a player for jinxed interactions. :reminder: Change the Leviathan reminder token to the relevant day. :reminder: At dawn, you may announce that the Leviathan is in play.",
+        "reminders": [
+          "Day 1",
+          "Day 2",
+          "Day 3",
+          "Day 4",
+          "Day 5",
+          "Good Player Executed",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen"
+        ]
+      }
+    },
+    "lleech": {
+      "why": "clean",
+      "changes": {
+        "flavor": "'For Science!' said definitely the Sailor -boypower",
+        "reminders": [
+          "Dead",
+          "Dead",
+          "Dead",
+          "Poisoned"
+        ]
+      }
+    },
+    "riot": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Guys I need to leave in 30 minutes",
+        "otherNight": "kazali",
+        "otherNightReminder": "Riot chooses a player for jinxed interactions. :reminder: Change the Riot reminder token to the relevant day. :reminder: If it is night 3, you may wake the Minions before dawn. Show the *YOU ARE* & Riot tokens.",
+        "reminders": [
+          "Day 1",
+          "Day 2",
+          "Day 3",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen",
+          "Jinx Chosen"
+        ]
+      }
+    },
+    "vigormortis": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Your information? What information?",
+        "reminders": [
+          "Dead",
+          "Poisoned",
+          "Poisoned",
+          "Poisoned",
+          "Poisoned",
+          "Has Ability",
+          "Has Ability",
+          "Has Ability",
+          "Has Ability"
+        ],
+        "setup": null
+      }
+    },
+    "vortox": {
+      "why": "clean",
+      "changes": {
+        "flavor": "The first person to say \"Dorothy\" at me will get to pick the quote! You can only choose 1 quote."
+      }
+    },
+    "yaggababble": {
+      "why": "clean",
+      "changes": {
+        "flavor": "Hallo, kan jij jouw bek houden -Victor_ian",
+        "reminders": [
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead",
+          "Dead"
+        ]
+      }
+    }
+  }
+}

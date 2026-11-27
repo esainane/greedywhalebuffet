@@ -122,6 +122,44 @@ function getTeamRank(team: string | undefined): number {
 }
 
 describe('generation characterization fixtures', () => {
+	it('selects and deselects modified roles by base ID with or without Alejo rules', async () => {
+		const catalog = await loadFixtureData();
+		const selectableIds = new Set(catalog.baseSelectableCharacters().map((character) => character.id));
+		expect(selectableIds.has('alchemist')).toBe(true);
+		expect(selectableIds.has('alchemistclean')).toBe(false);
+		for (const alejoRules of [false, true]) {
+			const options = buildTestOptions({ alejoRules });
+			const selected = generate({ selectedCharacterIds: new Set(['alchemist', 'snakecharmer']), options }, catalog).script;
+			expect(hasCharacter(selected, 'alchemistclean')).toBe(true);
+			expect(hasCharacter(selected, alejoRules ? 'snakecharmercustom' : 'snakecharmer')).toBe(true);
+			const deselected = generate({ selectedCharacterIds: new Set(), options }, catalog).script;
+			expect(hasCharacter(deselected, 'alchemistclean')).toBe(false);
+			expect(hasCharacter(deselected, 'snakecharmer')).toBe(false);
+			expect(hasCharacter(deselected, 'snakecharmercustom')).toBe(false);
+		}
+	});
+
+	it('keeps Banshee and Pixie as official IDs across jinx and homebrew options', async () => {
+		const catalog = await loadFixtureData();
+		const ids = new Set([
+			...catalog.baseSelectableCharacters().map((character) => character.id),
+			...catalog.greedierById.keys(),
+		]);
+		for (const addGreedierHomebrew of [false, true]) {
+			for (const listOfficialJinxes of [false, true]) {
+				for (const listGreedyJinxes of [false, true]) {
+					for (const useNoDeathAtNightJinxes of [false, true]) {
+						const script = generate({ selectedCharacterIds: ids, options: buildTestOptions({
+							addGreedierHomebrew, listOfficialJinxes, listGreedyJinxes, useNoDeathAtNightJinxes,
+						}) }, catalog).script;
+						expect(script).toContain('banshee');
+						expect(script).toContain('pixie');
+					}
+				}
+			}
+		}
+	});
+
 	it('fixture: substantial base deselection records removals and excludes unselected filterable characters', async () => {
 		const catalog = await loadFixtureData();
 		const allFilterable = getFilterableBaseSelectionFromGreedy(catalog);
@@ -137,7 +175,7 @@ describe('generation characterization fixtures', () => {
 			catalog,
 		).script;
 		const exportedFilterableIds = getFilterableIdsFromPayload(payload);
-		const exportedIdSet = new Set(exportedFilterableIds);
+		const exportedIdSet = new Set(exportedFilterableIds.map((id) => catalog.resolveBaseId(id)));
 		const { bootlegger } = getMetaEntry(payload);
 
 		for (const selectedId of expectedExportableSelected) {

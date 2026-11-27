@@ -24,7 +24,7 @@ function applyGenerationRules(
 export function generateReferenceEntries(catalog: Catalog, options: GenerationOptions): readonly ScriptEntry[] {
 	const workspace = new GenerationWorkspace(catalog);
 	const allIds = new Set([
-		...workspace.entries.map((entry) => typeof entry === 'string' ? entry : entry.id),
+		...workspace.entries.map((entry) => catalog.resolveBaseId(typeof entry === 'string' ? entry : entry.id)),
 		...catalog.greedierById.keys(),
 	]);
 	applyGenerationRules(workspace, options, allIds);
@@ -37,7 +37,10 @@ export function generateReferenceEntries(catalog: Catalog, options: GenerationOp
  * This is the main script export pipeline.
  */
 export function generate(request: GenerationRequest, catalog: Catalog): GenerationResult {
-	const { selectedCharacterIds, options } = request;
+	const { options } = request;
+	const selectedCharacterIds = new Set(
+		[...request.selectedCharacterIds].map((id) => catalog.resolveBaseId(id)),
+	);
 
 	// Dependency evaluation
 	// If any character requires another character which is not present, the dependent character is blocked from export.

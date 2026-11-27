@@ -18,7 +18,7 @@ export type LegacyNightOrders = {
 
 const ALWAYS_INCLUDED_IDS = new Set(['dusk', 'dawn', 'minioninfo', 'demoninfo']);
 
-const SPECIAL_NAMES: Readonly<Record<string, string>> = {
+export const NIGHT_ORDER_SPECIAL_NAMES: Readonly<Record<string, string>> = {
 	dusk: 'Dusk',
 	dawn: 'Dawn',
 	minioninfo: 'Minion Info',
@@ -95,7 +95,7 @@ export function buildLegacyNightOrder(
 	for (const id of ALWAYS_INCLUDED_IDS) {
 		const index = referenceOrder.indexOf(id);
 		if (index >= 0) {
-			add({ id, name: SPECIAL_NAMES[id] ?? id, order: index + 1, reminder: '' });
+			add({ id, name: NIGHT_ORDER_SPECIAL_NAMES[id] ?? id, order: index + 1, reminder: '' });
 		}
 	}
 

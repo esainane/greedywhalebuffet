@@ -11,8 +11,10 @@ In rough order of officialness and data flow:
 - [static/jinxes.json](jinxes.json): Snapshot of jinxes as specified by TPI. Exact copy of jinxes.json in TPI's [botc-release](https://github.com/ThePandemoniumInstitute/botc-release/blob/main/resources/data/jinxes.json). Used to:
   - Validate custom jinxes between characters match upstream order.
   - List changes made to official jinxes on the front page.
-- [static/id_mappings.json](id_mappings.json): Map custom greedy character IDs to their official TPI counterparts.
-- [static/greedy.json](greedy.json): Greedy character definitions. Includes custom modifications to official characters. Does not include jinxes, or Greedier homebrew characters. Usable as a standalone script file.
+- [static/greedy-overlay.json](greedy-overlay.json): Editable Greedy metadata, synthetic characters and overrides of official roles.
+- [static/exceptional-characters.json](exceptional-characters.json): Authoritative display names for the bootlegger and exceptional-character help text.
+- `static/greedy.json`: Generated standalone script, containing Greedy modifications but not jinxes or Greedier homebrew. Do not edit directly.
+- `static/id_mappings.json`: Generated map from Greedy export IDs to official IDs, derived from the overlay.
 - [static/greedy_jinxes.json](greedy_jinxes.json): Greedy jinx definitions. All custom jinxes which do not include Greedier homebrew characters. Empty reasons denote removal of an upstream jinx.
 - [static/greedier_jinxes.json](greedier_jinxes.json): Greedier jinx definitions. All custom jinxes which involve Greedier homebrew characters.
 - [static/greedier/*.json](greedier): Greedier homebrew character definitions. Each file is a collection of homebrew characters for a given Greedier week/set. Best efforts have been made to incorporate changes made in later Greediest collections where applicable. Not usable as standalone script files.

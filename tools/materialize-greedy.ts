@@ -12,6 +12,7 @@ import { CatalogEntry } from '../src/data/catalog-entry.js';
 import { nightOrderCollator, nightOrderReferenceNames, resolveNightOrderReference } from '../src/night-order-reference.js';
 import { formatNaturalList } from '../src/text-helpers.js';
 import type { CharacterEntry, MappingFile, MetaEntry, NightsheetFile, ScriptFile } from '../src/types.js';
+import { parseChangelog, scriptVersion } from './materialize-changelog.js';
 
 type NightPosition = number | string | null;
 type Override = {
@@ -41,6 +42,7 @@ export function materializeGreedy(
 	roles: readonly CharacterEntry[],
 	nightsheet: NightsheetFile,
 	exceptionalNames: readonly string[],
+	version: string,
 ): { script: ScriptFile; mappings: MappingFile } {
 	const byId = new Map(roles.map((role) => [role.id, role]));
 	if (byId.size !== roles.length) throw new Error('roles.json contains duplicate IDs.');
@@ -58,8 +60,12 @@ export function materializeGreedy(
 	if (lines.reduce((count, line) => count + line.split(placeholder).length - 1, 0) !== 1) {
 		throw new Error('Exactly one bootlegger line must contain {exceptionalCharacters}.');
 	}
+	if (overlay.meta.name.split('{version}').length !== 2) {
+		throw new Error('The overlay name must contain {version} exactly once.');
+	}
 	const meta = {
 		...overlay.meta,
+		name: overlay.meta.name.replace('{version}', version),
 		bootlegger: lines.map((line) => line.replace(placeholder, formatNaturalList(exceptionalNames, 'or'))),
 	};
 	const syntheticById = new Map(overlay.synthetic.map((entry) => [entry.id, entry]));
@@ -133,6 +139,7 @@ export async function materializeGreedyFiles(root: string): Promise<void> {
 		['greedy-overlay.json', 'roles.json', 'nightsheet.json'].map(async (file) =>
 			JSON.parse(await readFile(path.join(staticRoot, file), 'utf8')) as unknown),
 	);
+	const version = scriptVersion(parseChangelog(await readFile(path.join(root, 'CHANGELOG.md'), 'utf8')));
 	const validateOverlay = ajv.compile<GreedyOverlay>(overlaySchema);
 	if (!validateOverlay(overlayRaw)) throw new Error(`greedy-overlay.json: ${ajv.errorsText(validateOverlay.errors)}`);
 	const validateRoles = ajv.compile<CharacterEntry[]>(rolesSchema);
@@ -145,7 +152,7 @@ export async function materializeGreedyFiles(root: string): Promise<void> {
 		|| new Set(nightsRaw.otherNight).size !== nightsRaw.otherNight.length) {
 		throw new Error('nightsheet.json must contain firstNight and otherNight arrays.');
 	}
-	const { script, mappings } = materializeGreedy(overlayRaw, rolesRaw, nightsRaw as NightsheetFile, exceptionalCharacters);
+	const { script, mappings } = materializeGreedy(overlayRaw, rolesRaw, nightsRaw as NightsheetFile, exceptionalCharacters, version);
 	const validateScript = ajv.compile(scriptSchema);
 	if (!validateScript(script)) throw new Error(`Materialized greedy.json: ${ajv.errorsText(validateScript.errors)}`);
 	await Promise.all([

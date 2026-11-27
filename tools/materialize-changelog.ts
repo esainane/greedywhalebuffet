@@ -271,6 +271,11 @@ export function parseChangelog(markdown: string): Changelog {
 	return { schemaVersion: 1, releases };
 }
 
+export function scriptVersion(changelog: Changelog): string {
+	const [latest] = changelog.releases;
+	return `v${latest.version}${latest.status === 'unreleased' ? '-pre' : ''}`;
+}
+
 export async function materializeChangelog(repositoryRoot: string): Promise<void> {
 	const changelogPath = path.join(repositoryRoot, 'CHANGELOG.md');
 	const outputDirectory = path.join(repositoryRoot, 'static');

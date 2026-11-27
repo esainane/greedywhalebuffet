@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { parseChangelog } from './materialize-changelog.js';
+import { parseChangelog, scriptVersion } from './materialize-changelog.js';
 
 describe('parseChangelog', () => {
 	it('builds a source-ordered release hierarchy and preserves inline Markdown', () => {
@@ -135,5 +135,15 @@ continued on another line.
 
 		expect(result.releases[0].version).toBeTypeOf('string');
 		expect(result.releases[0].status).toBeTypeOf('string');
+	});
+});
+
+describe('scriptVersion', () => {
+	it.each([
+		['## [v3.1.0] Unreleased', 'v3.1.0-pre'],
+		['## [v3.1, Unreleased]', 'v3.1-pre'],
+		['## [v3.0.12] 2026-11-28', 'v3.0.12'],
+	])('derives the version from the latest release in %s', (heading, expected) => {
+		expect(scriptVersion(parseChangelog(`# Changelog\n\n${heading}\n\n- Change.\n\n## [v1.0.0] 2026-01-01\n\n- Old.\n`))).toBe(expected);
 	});
 });

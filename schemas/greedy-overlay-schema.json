@@ -11,7 +11,13 @@
   ],
   "properties": {
     "meta": {
-      "$ref": "./script-schema.json#/items/oneOf/2"
+      "$ref": "./script-schema.json#/items/oneOf/2",
+      "properties": {
+        "name": {
+          "description": "{version} is replaced with the latest CHANGELOG.md version, with -pre appended if unreleased.",
+          "pattern": "\\{version\\}"
+        }
+      }
     },
     "synthetic": {
       "type": "array",

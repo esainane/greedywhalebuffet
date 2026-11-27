@@ -338,9 +338,7 @@
     "damsel": {
       "why": "quote",
       "changes": {
-        "edition": "carousel",
-        "flavor": "I'm a strong independent woman, who just happens to be a man. -Soril",
-        "setup": false
+        "flavor": "I'm a strong independent woman, who just happens to be a man. -Soril"
       }
     },
     "drunk": {
@@ -536,9 +534,7 @@
     "goblin": {
       "why": "quote",
       "changes": {
-        "edition": "carousel",
-        "flavor": "Wallahi we are cooked. -Hashirlol",
-        "setup": false
+        "flavor": "Wallahi we are cooked. -Hashirlol"
       }
     },
     "marionette": {
@@ -568,8 +564,6 @@
     "organgrinder": {
       "why": "qol",
       "changes": {
-        "edition": "carousel",
-        "setup": false,
         "special": [
           {
             "type": "vote",

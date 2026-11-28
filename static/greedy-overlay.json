@@ -254,7 +254,6 @@
     "mayor": {
       "why": "balance",
       "changes": {
-        "edition": "gwb",
         "ability": "If only 3 players live (Travellers don't count) & no execution occurs, your team wins. If you die at night, another player might die instead.",
         "flavor": "Entrust in my rightfully elected position against the dark ages that fall before us. You do not recall your vote? Don't worry about it; for I am the legitimate, healthy, and fairly elected Mayor of this town. Putting trust in politics has never failed you before."
       }

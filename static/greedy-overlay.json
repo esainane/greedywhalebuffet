@@ -158,13 +158,13 @@
       "changes": {
         "flavor": "I wanna be different so badly, but I ALWAYSSSS choose Alchemist -Literally Everyone",
         "remindersGlobal": [
-          "Is the Alchemist",
-          "Is the Alchemist",
-          "Is the Alchemist",
-          "Is the Alchemist",
-          "Is the Alchemist",
-          "Is the Alchemist",
-          "Is the Alchemist"
+          "Is The Alchemist",
+          "Is The Alchemist",
+          "Is The Alchemist",
+          "Is The Alchemist",
+          "Is The Alchemist",
+          "Is The Alchemist",
+          "Is The Alchemist"
         ],
         "setup": true
       }
@@ -346,14 +346,14 @@
       "changes": {
         "flavor": "I may be drunk, but I didn't drink an ounce of beer! Somehow? -Spectrum",
         "remindersGlobal": [
-          "Is the Drunk",
-          "Is the Drunk",
-          "Is the Drunk",
-          "Is the Drunk",
-          "Is the Drunk",
-          "Is the Drunk",
-          "Is the Drunk",
-          "Is the Drunk"
+          "Is The Drunk",
+          "Is The Drunk",
+          "Is The Drunk",
+          "Is The Drunk",
+          "Is The Drunk",
+          "Is The Drunk",
+          "Is The Drunk",
+          "Is The Drunk"
         ],
         "special": [
           {
@@ -414,12 +414,12 @@
           "Y Outsider Reminder"
         ],
         "remindersGlobal": [
-          "Is the Hermit",
-          "Is the Hermit",
-          "Is the Hermit",
-          "Is the Hermit",
-          "Is the Hermit",
-          "Is the Hermit"
+          "Is The Hermit",
+          "Is The Hermit",
+          "Is The Hermit",
+          "Is The Hermit",
+          "Is The Hermit",
+          "Is The Hermit"
         ],
         "special": [
           {
@@ -444,12 +444,12 @@
           "Seen Minion"
         ],
         "remindersGlobal": [
-          "Is the Lunatic",
-          "Is the Lunatic",
-          "Is the Lunatic",
-          "Is the Lunatic",
-          "Is the Lunatic",
-          "Is the Lunatic"
+          "Is The Lunatic",
+          "Is The Lunatic",
+          "Is The Lunatic",
+          "Is The Lunatic",
+          "Is The Lunatic",
+          "Is The Lunatic"
         ],
         "special": [
           {
@@ -542,12 +542,12 @@
       "changes": {
         "flavor": "I would like to Wizard wish that everyone must tell one of their neighbors they're their Marionette. -Drazhar",
         "remindersGlobal": [
-          "Is the Marionette",
-          "Is the Marionette",
-          "Is the Marionette",
-          "Is the Marionette",
-          "Is the Marionette",
-          "Is the Marionette"
+          "Is The Marionette",
+          "Is The Marionette",
+          "Is The Marionette",
+          "Is The Marionette",
+          "Is The Marionette",
+          "Is The Marionette"
         ],
         "special": [
           {
@@ -603,10 +603,10 @@
       "changes": {
         "flavor": "The first person to say \"Smooch\" at me will get to pick the quote! You can only choose 1 quote.",
         "remindersGlobal": [
-          "Is the Demon",
-          "Is the Demon",
-          "Is the Demon",
-          "Is the Demon"
+          "Is The Demon",
+          "Is The Demon",
+          "Is The Demon",
+          "Is The Demon"
         ],
         "special": [
           {

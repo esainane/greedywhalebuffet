@@ -354,16 +354,6 @@
           "Is The Drunk",
           "Is The Drunk",
           "Is The Drunk"
-        ],
-        "special": [
-          {
-            "type": "reveal",
-            "name": "replace-character"
-          },
-          {
-            "type": "selection",
-            "name": "bag-disabled"
-          }
         ]
       }
     },
@@ -548,16 +538,6 @@
           "Is The Marionette",
           "Is The Marionette",
           "Is The Marionette"
-        ],
-        "special": [
-          {
-            "type": "reveal",
-            "name": "replace-character"
-          },
-          {
-            "type": "selection",
-            "name": "bag-disabled"
-          }
         ]
       }
     },

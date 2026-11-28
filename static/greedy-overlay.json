@@ -636,7 +636,6 @@
           "Summoned"
         ],
         "firstNightReminder": null,
-        "setup": null,
         "firstNight": null
       }
     },
@@ -806,8 +805,7 @@
           "Has Ability",
           "Has Ability",
           "Has Ability"
-        ],
-        "setup": null
+        ]
       }
     },
     "vortox": {

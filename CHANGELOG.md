@@ -10,6 +10,7 @@
 ### Character Updates
 
 - Cannibal: Now uses modern TPI flavor text.
+- Summoner, Vigormortis: Now correctly inherits official properties.
 
 ## [v3.0.14] 2026-11-29
 

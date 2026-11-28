@@ -9,7 +9,7 @@ import exceptionalCharacters from '../static/exceptional-characters.json';
 import { scriptVersion } from '../src/changelog.js';
 import { assertGreedyOverlay, materializeGreedy } from '../src/data/greedy-overlay.js';
 import { assignExportIds } from '../src/export-ids.js';
-import type { CharacterEntry, MappingFile, NightsheetFile } from '../src/types.js';
+import type { CharacterEntry, NightsheetFile } from '../src/types.js';
 import { parseChangelog } from './materialize-changelog.js';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -35,13 +35,9 @@ export async function materializeGreedyFiles(root: string): Promise<void> {
 	}
 	const materialized = materializeGreedy(overlayRaw, rolesRaw, nightsRaw as NightsheetFile, exceptionalCharacters, version);
 	const script = assignExportIds(materialized.script, (id) => materialized.exportIds.get(id));
-	const mappings: MappingFile = Object.fromEntries([...materialized.exportIds].map(([baseId, exportId]) => [exportId, baseId]));
 	const validateScript = ajv.compile(scriptSchema);
 	if (!validateScript(script)) throw new Error(`Materialized greedy.json: ${ajv.errorsText(validateScript.errors)}`);
-	await Promise.all([
-		writeFile(path.join(staticRoot, 'greedy.json'), `${JSON.stringify(script, null, 2)}\n`),
-		writeFile(path.join(staticRoot, 'id_mappings.json'), `${JSON.stringify(mappings, null, 2)}\n`),
-	]);
+	await writeFile(path.join(staticRoot, 'greedy.json'), `${JSON.stringify(script, null, 2)}\n`);
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

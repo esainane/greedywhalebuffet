@@ -2,7 +2,6 @@
 dist/
 static/changelog.json
 static/greedy.json
-static/id_mappings.json
 node_modules/
 *scratch*
 test-results/

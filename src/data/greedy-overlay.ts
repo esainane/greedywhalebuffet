@@ -88,12 +88,12 @@ export function materializeGreedy(
 		if (!byId.has(id) || !teams.includes(byId.get(id)!.team)) {
 			throw new Error(`Override "${id}" is not a core-team role.`);
 		}
-		const customId = id + override.why;
-		if (roleIds.has(customId) || syntheticById.has(customId) || exported.has(customId)) {
-			throw new Error(`Override ID "${customId}" collides with another character.`);
+		const exportId = id + override.why;
+		if (roleIds.has(exportId) || syntheticById.has(exportId) || exported.has(exportId)) {
+			throw new Error(`Override ID "${exportId}" collides with another character.`);
 		}
-		exportIds.set(id, customId);
-		exported.add(customId);
+		exportIds.set(id, exportId);
+		exported.add(exportId);
 	}
 	for (const role of roles.filter((entry) => teams.includes(entry.team))) {
 		const customId = `${role.id}custom`;

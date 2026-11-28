@@ -13,8 +13,7 @@ In rough order of officialness and data flow:
   - List changes made to official jinxes on the front page.
 - [static/greedy-overlay.json](greedy-overlay.json): Editable Greedy metadata, synthetic characters and overrides of official roles.
 - [static/exceptional-characters.json](exceptional-characters.json): Authoritative display names for the bootlegger and exceptional-character help text.
-- `static/greedy.json`: Generated standalone script, containing Greedy modifications but not jinxes or Greedier homebrew. Do not edit directly.
-- `static/id_mappings.json`: Generated map from Greedy export IDs to official IDs, derived from the overlay.
+- `static/greedy.json`: Generated standalone script, containing Greedy modifications but not jinxes or Greedier homebrew. Offered as a download; the app materializes the overlay itself. Do not edit directly.
 - [static/greedy_jinxes.json](greedy_jinxes.json): Greedy jinx definitions. All custom jinxes which do not include Greedier homebrew characters. Empty reasons denote removal of an upstream jinx.
 - [static/greedier_jinxes.json](greedier_jinxes.json): Greedier jinx definitions. All custom jinxes which involve Greedier homebrew characters.
 - [static/greedier/*.json](greedier): Greedier homebrew character definitions. Each file is a collection of homebrew characters for a given Greedier week/set. Best efforts have been made to incorporate changes made in later Greediest collections where applicable. Not usable as standalone script files.

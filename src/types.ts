@@ -1,11 +1,5 @@
-/**
- * Mapping from Greedy character IDs to base character IDs, used for jinx merging.
- */
-
 import type { GenerationOptions } from './options.js';
 export type { GenerationOptions } from './options.js';
-
-export type MappingFile = Record<string, string>;
 
 /**
  * The leading script metadata entry; loader and generation code expect this at index 0.

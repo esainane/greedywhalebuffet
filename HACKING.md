@@ -35,7 +35,7 @@ Test categories can also be run distinctly:
 ## Tools
 
 - `pnpm tool:materialize-changelog`: Convert the release headings, sections, and changes in `CHANGELOG.md` into structured JSON. Unsupported Markdown blocks fail the command rather than being omitted.
-- `pnpm tool:materialize-greedy`: Generate the standalone Greedy script and export-ID mapping.
+- `pnpm tool:materialize-greedy`: Generate the standalone Greedy script.
 - `pnpm file-validate <file> [script|roles|jinx]`: Validate a JSON file against a schema. The script schema is used by default.
 - `pnpm tool:generate-schema`: Regenerate derived schemas in `schemas/`.
 - `pnpm tool:night-order`: Generate legacy `firstNight` and `otherNight` arrays, or print night order.

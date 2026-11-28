@@ -10,7 +10,8 @@ import {
 	NO_DEATH_AT_NIGHT_ROLE_IDS,
 } from './character-policy.js';
 import { assertNoIssues, readJson } from './test-helpers.js';
-import type { CharacterBase, MappingFile, ScriptFile } from './types.js';
+import type { GreedyOverlay } from './data/greedy-overlay.js';
+import type { CharacterBase, ScriptFile } from './types.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..');
@@ -18,17 +19,15 @@ const staticRoot = path.join(repoRoot, 'static');
 
 describe('policy ID consistency', () => {
 	it('keeps common-ban and popular-greedier policy IDs present in known catalog/static IDs', async () => {
-		const [roles, mappingFile, greedyScriptIds, greedierIds] = await Promise.all([
+		const [roles, syntheticIds, greedierIds] = await Promise.all([
 			readJson<CharacterBase[]>(path.join(staticRoot, 'roles.json')),
-			readJson<MappingFile>(path.join(staticRoot, 'id_mappings.json')),
-			readGreedyScriptIds(),
+			readSyntheticIds(),
 			collectGreedierDefinedIds(),
 		]);
 
 		const knownIds = new Set<string>([
 			...roles.map((role) => role.id),
-			...Object.keys(mappingFile),
-			...greedyScriptIds,
+			...syntheticIds,
 			...greedierIds,
 		]);
 
@@ -49,14 +48,12 @@ describe('policy ID consistency', () => {
 	});
 
 	it('keeps dependency policy IDs resolvable against known catalog/static IDs', async () => {
-		const [roles, mappingFile, greedierIds] = await Promise.all([
+		const [roles, greedierIds] = await Promise.all([
 			readJson<CharacterBase[]>(path.join(staticRoot, 'roles.json')),
-			readJson<MappingFile>(path.join(staticRoot, 'id_mappings.json')),
 			collectGreedierDefinedIds(),
 		]);
 		const knownIds = new Set<string>([
 			...roles.map((role) => role.id),
-			...Object.keys(mappingFile),
 			...greedierIds,
 		]);
 		const issues: string[] = [];
@@ -77,14 +74,12 @@ describe('policy ID consistency', () => {
 	});
 
 	it('keeps no-death-at-night policy IDs valid', async () => {
-		const [roles, mappingFile, greedierIds] = await Promise.all([
+		const [roles, greedierIds] = await Promise.all([
 			readJson<CharacterBase[]>(path.join(staticRoot, 'roles.json')),
-			readJson<MappingFile>(path.join(staticRoot, 'id_mappings.json')),
 			collectGreedierDefinedIds(),
 		]);
 		const knownIds = new Set<string>([
 			...roles.map((role) => role.id),
-			...Object.keys(mappingFile),
 			...greedierIds,
 		]);
 		const issues: string[] = [];
@@ -105,22 +100,9 @@ describe('policy ID consistency', () => {
 	});
 });
 
-async function readGreedyScriptIds(): Promise<Set<string>> {
-	const script = await readJson<ScriptFile>(path.join(staticRoot, 'greedy.json'));
-	const ids = new Set<string>();
-
-	for (const entry of script) {
-		if (typeof entry === 'string') {
-			ids.add(entry);
-			continue;
-		}
-
-		if (typeof entry === 'object' && entry !== null && 'id' in entry && typeof entry.id === 'string') {
-			ids.add(entry.id);
-		}
-	}
-
-	return ids;
+async function readSyntheticIds(): Promise<Set<string>> {
+	const overlay = await readJson<GreedyOverlay>(path.join(staticRoot, 'greedy-overlay.json'));
+	return new Set(overlay.synthetic.map((entry) => entry.id));
 }
 
 async function collectGreedierDefinedIds(): Promise<Set<string>> {

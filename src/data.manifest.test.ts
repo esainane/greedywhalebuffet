@@ -3,10 +3,10 @@ import { parseDataSourcesManifest } from './data/manifest.js';
 
 const validManifest = {
 	coreSources: [
-		{ name: 'greedyScript', kind: 'script', path: './greedy.json' },
+		{ name: 'greedyOverlay', kind: 'overlay', path: './greedy-overlay.json' },
+		{ name: 'changelog', kind: 'changelog', path: './changelog.json' },
 		{ name: 'greedyJinxes', kind: 'jinx', path: './greedy_jinxes.json' },
 		{ name: 'greedierJinxes', kind: 'jinx', path: './greedier_jinxes.json' },
-		{ name: 'idMappings', kind: 'mapping', path: './id_mappings.json' },
 		{ name: 'rolesScript', kind: 'script', path: './roles.json' },
 		{ name: 'nightsheet', kind: 'nightsheet', path: './nightsheet.json' },
 		{ name: 'officialJinxes', kind: 'jinx', path: './jinxes.json' },
@@ -43,7 +43,7 @@ describe('data sources manifest validation', () => {
 		expect(() =>
 			parseDataSourcesManifest({
 				coreSources: [
-					{ name: 'greedyScript', kind: 'unexpected-kind', path: './greedy.json' },
+					{ name: 'greedyOverlay', kind: 'unexpected-kind', path: './greedy-overlay.json' },
 				],
 				greedierScripts: [],
 			}),

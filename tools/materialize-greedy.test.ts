@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import exceptionalCharacters from '../static/exceptional-characters.json';
 import { formatNaturalList } from '../src/text-helpers.js';
 import type { CharacterEntry, NightsheetFile, ScriptFile } from '../src/types.js';
-import { materializeGreedy, materializeGreedyFiles, type GreedyOverlay } from './materialize-greedy.js';
+import { materializeGreedy, type GreedyOverlay } from '../src/data/greedy-overlay.js';
+import { materializeGreedyFiles } from './materialize-greedy.js';
 
 const role = (id: string, team = 'townsfolk'): CharacterEntry => ({
 	id, name: id, team, ability: 'Original ability', edition: 'tb', setup: false, reminders: [],
@@ -30,12 +31,12 @@ describe('materialize greedy script', () => {
 		expect(result.script[0]).toMatchObject({ name: 'Test v1.0', bootlegger: ['Exceptional: alpha or beta.'] });
 		expect(result.script).toContain('beta');
 		expect(result.script).toContainEqual(expect.objectContaining({
-			id: 'alphabalance', name: 'alpha Ω', ability: 'Changed ability', firstNight: 3,
+			id: 'alpha', name: 'alpha Ω', ability: 'Changed ability', firstNight: 3,
 			image: ['https://greedy.antihype.space/icons/tb/alpha_g.webp', 'https://greedy.antihype.space/icons/tb/alpha_e.webp'],
 		}));
-		const alpha = result.script.find((entry) => typeof entry === 'object' && entry.id === 'alphabalance');
+		const alpha = result.script.find((entry) => typeof entry === 'object' && entry.id === 'alpha');
 		expect(alpha).not.toHaveProperty('otherNight');
-		expect(result.mappings).toEqual({ alphabalance: 'alpha' });
+		expect(result.exportIds).toEqual(new Map([['alpha', 'alphabalance']]));
 	});
 
 	it('uses the supplied names without resolving them through official roles', () => {
@@ -52,13 +53,13 @@ describe('materialize greedy script', () => {
 			roles[2],
 		];
 		const result = materializeGreedy(data, sourceRoles, nightsheet, exceptionalNames, 'v1.0');
-		const alpha = result.script.find((entry) => typeof entry === 'object' && entry.id === 'alphabalance');
+		const alpha = result.script.find((entry) => typeof entry === 'object' && entry.id === 'alpha');
 		expect(alpha).not.toHaveProperty('remindersGlobal');
-		expect(result.script).toContainEqual(expect.objectContaining({ id: 'betaqol', remindersGlobal: ['Original'] }));
+		expect(result.script).toContainEqual(expect.objectContaining({ id: 'beta', remindersGlobal: ['Original'] }));
 
 		data.overrides.alpha.changes.remindersGlobal = ['Added'];
 		const overridden = materializeGreedy(data, sourceRoles, nightsheet, exceptionalNames, 'v1.0');
-		expect(overridden.script).toContainEqual(expect.objectContaining({ id: 'alphabalance', remindersGlobal: ['Added'] }));
+		expect(overridden.script).toContainEqual(expect.objectContaining({ id: 'alpha', remindersGlobal: ['Added'] }));
 	});
 
 	it('rejects empty, blank or duplicate exceptional names', () => {
@@ -87,7 +88,7 @@ describe('materialize greedy script', () => {
 		data.overrides.alpha.changes.otherNight = 7;
 		const result = materializeGreedy(data, roles, nightsheet, exceptionalNames, 'v1.0');
 		expect(result.script).toContainEqual(expect.objectContaining({
-			id: 'alphabalance', firstNight: 2, otherNight: 7,
+			id: 'alpha', firstNight: 2, otherNight: 7,
 		}));
 	});
 
@@ -105,7 +106,7 @@ describe('materialize greedy script', () => {
 		data.overrides.alpha.changes.name = name;
 		const result = materializeGreedy(data, roles, nightsheet, exceptionalNames, 'v1.0');
 		expect(result.script).toContainEqual(expect.objectContaining({
-			id: 'alphabalance', firstNight: expected,
+			id: 'alpha', firstNight: expected,
 		}));
 	});
 
@@ -115,7 +116,7 @@ describe('materialize greedy script', () => {
 		data.overrides.alpha.changes.name = 'Middle';
 		const result = materializeGreedy(data, roles, nightsheet, exceptionalNames, 'v1.0');
 		expect(result.script).toContainEqual(expect.objectContaining({
-			id: 'alphabalance', firstNight: 3,
+			id: 'alpha', firstNight: 3,
 		}));
 	});
 

@@ -1,12 +1,12 @@
 export const DATA_SOURCES_MANIFEST_URL = './data_sources_manifest.json';
 
-export type DataSourceKind = 'script' | 'roles' | 'jinx' | 'mapping' | 'nightsheet';
+export type DataSourceKind = 'overlay' | 'changelog' | 'script' | 'roles' | 'jinx' | 'nightsheet';
 
 export type CoreSourceName =
-	| 'greedyScript'
+	| 'greedyOverlay'
+	| 'changelog'
 	| 'greedyJinxes'
 	| 'greedierJinxes'
-	| 'idMappings'
 	| 'rolesScript'
 	| 'nightsheet'
 	| 'officialJinxes';
@@ -29,18 +29,19 @@ export type DataSourcesManifest = {
 };
 
 const SUPPORTED_KINDS = new Set<DataSourceKind>([
+	'overlay',
+	'changelog',
 	'script',
 	'roles',
 	'jinx',
-	'mapping',
 	'nightsheet',
 ]);
 
 const REQUIRED_CORE_NAMES: CoreSourceName[] = [
-	'greedyScript',
+	'greedyOverlay',
+	'changelog',
 	'greedyJinxes',
 	'greedierJinxes',
-	'idMappings',
 	'rolesScript',
 	'nightsheet',
 	'officialJinxes',

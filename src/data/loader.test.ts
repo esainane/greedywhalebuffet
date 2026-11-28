@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { NightsheetFile, ScriptFile } from '../types.js';
+import type { NightsheetFile } from '../types.js';
+import type { GreedyOverlay } from './greedy-overlay.js';
 import { loadLatestJson } from './loader.js';
 
 const staticRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../static');
@@ -14,19 +15,16 @@ async function readStatic<T>(file: string): Promise<T> {
 async function loadWithGreedierReference(firstNight: string) {
 	const manifest = await readStatic<{ greedierScripts: { path: string }[] }>('data_sources_manifest.json');
 	const nightsheet = await readStatic<NightsheetFile>('nightsheet.json');
-	const mappings = await readStatic<Record<string, string>>('id_mappings.json');
-	const greedy = await readStatic<ScriptFile>('greedy.json');
-	const referenced = greedy.find((entry) => typeof entry === 'object' && 'team' in entry
-		&& nightsheet.firstNight.includes(mappings[entry.id] ?? entry.id));
-	if (typeof referenced !== 'object' || !('team' in referenced)) throw new Error('No Greedy character wakes on the first night.');
-	referenced.name = 'Zzz';
-	const baseId = mappings[referenced.id] ?? referenced.id;
+	const overlay = await readStatic<GreedyOverlay>('greedy-overlay.json');
+	const baseId = Object.keys(overlay.overrides).find((id) => nightsheet.firstNight.includes(id));
+	if (baseId === undefined) throw new Error('No Greedy override wakes on the first night.');
+	overlay.overrides[baseId].changes.name = 'Zzz';
 	const slot = nightsheet.firstNight.indexOf(baseId) + 1;
 	const greedierPath = manifest.greedierScripts[0].path;
 
 	const loading = loadLatestJson({
 		loadJsonSource: async (file) => {
-			if (file.endsWith('/greedy.json')) return structuredClone(greedy);
+			if (file.endsWith('/greedy-overlay.json')) return structuredClone(overlay);
 			const data = await readStatic<unknown[]>(file);
 			if (file !== greedierPath) return data;
 			return [...data, {

@@ -1,23 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-
-type ChangelogSection = {
-	title: string;
-	changes: string[];
-};
-
-type ChangelogRelease = {
-	version: string;
-	status: 'released' | 'unreleased';
-	date?: string;
-	title?: string;
-	sections: ChangelogSection[];
-};
-
-type MaterializedChangelog = {
-	schemaVersion: 1;
-	releases: ChangelogRelease[];
-};
+import { isChangelog, type Changelog } from '../../changelog.js';
 
 type ChangelogModalProps = {
 	isOpen: boolean;
@@ -31,48 +14,12 @@ type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
 const LAST_SEEN_VERSION_KEY = 'gwb:changelog:last-seen-version';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isStringArray(value: unknown): value is string[] {
-	return Array.isArray(value) && value.every((item) => typeof item === 'string');
-}
-
-function isMaterializedChangelog(value: unknown): value is MaterializedChangelog {
-	return isRecord(value)
-		&& value.schemaVersion === 1
-		&& Array.isArray(value.releases)
-		&& value.releases.length > 0
-		&& value.releases.every((release) => {
-			if (!isRecord(release) || typeof release.version !== 'string') {
-				return false;
-			}
-			if (release.status !== 'released' && release.status !== 'unreleased') {
-				return false;
-			}
-			if (release.date !== undefined && typeof release.date !== 'string') {
-				return false;
-			}
-			if (release.title !== undefined && typeof release.title !== 'string') {
-				return false;
-			}
-			return Array.isArray(release.sections)
-				&& release.sections.every(
-					(section) =>
-						isRecord(section)
-						&& typeof section.title === 'string'
-						&& isStringArray(section.changes),
-				);
-		});
-}
-
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
 
 function unseenReleaseVersions(
-	changelog: MaterializedChangelog,
+	changelog: Changelog,
 	lastSeenVersion: string | null,
 ): ReadonlySet<string> {
 	if (lastSeenVersion === null) {
@@ -126,7 +73,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
 
 export function ChangelogModal(props: ChangelogModalProps): React.JSX.Element | null {
 	const { isOpen, onClose, onNewChangesChange, triggerRef, fallbackFocusRef } = props;
-	const [changelog, setChangelog] = useState<MaterializedChangelog | null>(null);
+	const [changelog, setChangelog] = useState<Changelog | null>(null);
 	const [lastSeenVersion, setLastSeenVersion] = useState<string | null>(null);
 	const [loadState, setLoadState] = useState<LoadState>('idle');
 	const [loadError, setLoadError] = useState<string | null>(null);
@@ -170,7 +117,7 @@ export function ChangelogModal(props: ChangelogModalProps): React.JSX.Element | 
 				}
 
 				const payload: unknown = await response.json();
-				if (!isMaterializedChangelog(payload)) {
+				if (!isChangelog(payload)) {
 					throw new Error('The materialized changelog has an invalid format.');
 				}
 

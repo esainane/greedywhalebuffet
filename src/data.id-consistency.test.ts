@@ -11,7 +11,7 @@ import type {
 	NightsheetFile,
 	ScriptFile,
 } from './types.js';
-import { getCoreSourceByName, type DataSourcesManifest } from './data/manifest.js';
+import type { DataSourcesManifest } from './data/manifest.js';
 
 const CORE_TEAMS = new Set(['townsfolk', 'outsider', 'minion', 'demon']);
 const CHARACTER_TEAM_ORDER = ['townsfolk', 'outsider', 'minion', 'demon', 'traveller', 'fabled', 'loric'];
@@ -187,7 +187,7 @@ describe('static data ID consistency', () => {
 
 		const rolesById = new Map(roles.map((role) => [role.id, role]));
 		const sourcePaths = [
-			getCoreSourceByName(manifest, 'greedyScript').path,
+			'./greedy.json',
 			...manifest.greedierScripts.map((source) => source.path),
 		];
 		const collator = new Intl.Collator('en', { sensitivity: 'base' });

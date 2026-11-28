@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { parseChangelog, scriptVersion } from './materialize-changelog.js';
+import { scriptVersion } from '../src/changelog.js';
+import { parseChangelog } from './materialize-changelog.js';
 
 describe('parseChangelog', () => {
 	it('builds a source-ordered release hierarchy and preserves inline Markdown', () => {

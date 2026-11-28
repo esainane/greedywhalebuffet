@@ -8,7 +8,6 @@ import type {
 	CatalogCharacter,
 	JinxFile,
 	NightsheetFile,
-	MappingFile,
 } from '../types.js';
 import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
@@ -24,9 +23,12 @@ import {
 import scriptSchema from '../../schemas/script-schema.json';
 import greedierSchema from '../../schemas/greedier-schema.json';
 import jinxSchema from '../../schemas/jinx-schema.json';
+import exceptionalCharacters from '../../static/exceptional-characters.json';
+import { isChangelog, scriptVersion } from '../changelog.js';
 import { parseScriptFile } from '../model/script-document.js';
 import { nightOrderReferenceNames, resolveNightOrderReference } from '../night-order-reference.js';
 import { Catalog, NightOrderIndex } from './catalog.js';
+import { assertGreedyOverlay, materializeGreedy } from './greedy-overlay.js';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
@@ -51,35 +53,6 @@ function assertSchemaValid(data: unknown, validate: ValidateFunction, sourceName
 
 function isStringArray(value: unknown): value is string[] {
 	return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
-}
-
-function isMappingFile(value: unknown): value is MappingFile {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-		return false;
-	}
-
-	return Object.values(value).every((entry) => typeof entry === 'string');
-}
-
-/** Rewrite exported Greedy IDs back to base IDs, returning the export IDs by base ID. */
-function toBaseIds(
-	script: ScriptFile,
-	mappingFile: Readonly<MappingFile>,
-	sourceName: string,
-): { script: ScriptFile; exportIds: Map<string, string> } {
-	const exportIds = new Map<string, string>();
-	const rewritten = script.map((entry) => {
-		if (!isCharacterEntry(entry) || !Object.hasOwn(mappingFile, entry.id)) {
-			return entry;
-		}
-		const baseId = mappingFile[entry.id];
-		if (exportIds.has(baseId)) {
-			throw new Error(`${sourceName} is not one-to-one: "${exportIds.get(baseId)}" and "${entry.id}" both map to "${baseId}".`);
-		}
-		exportIds.set(baseId, entry.id);
-		return { ...entry, id: baseId };
-	});
-	return { script: rewritten, exportIds };
 }
 
 function isNightsheetFile(value: unknown): value is NightsheetFile {
@@ -209,23 +182,23 @@ export async function loadLatestJson(options: {
 	];
 	const parsedByPath = await fetchJsonSourcesInParallel(allSourcePaths, options.signal, loadJsonSource);
 
-	const greedyPath = getCoreSourceByName(manifest, 'greedyScript').path;
+	const overlayPath = getCoreSourceByName(manifest, 'greedyOverlay').path;
+	const changelogPath = getCoreSourceByName(manifest, 'changelog').path;
 	const greedyJinxPath = getCoreSourceByName(manifest, 'greedyJinxes').path;
 	const greedierJinxPath = getCoreSourceByName(manifest, 'greedierJinxes').path;
-	const mappingPath = getCoreSourceByName(manifest, 'idMappings').path;
 	const rolesPath = getCoreSourceByName(manifest, 'rolesScript').path;
 	const nightsheetPath = getCoreSourceByName(manifest, 'nightsheet').path;
 	const jinxPath = getCoreSourceByName(manifest, 'officialJinxes').path;
 
-	const greedyParsed = parsedByPath.get(greedyPath);
+	const overlayParsed = parsedByPath.get(overlayPath);
+	const changelogParsed = parsedByPath.get(changelogPath);
 	const greedyJinxParsed = parsedByPath.get(greedyJinxPath);
 	const greedierJinxParsed = parsedByPath.get(greedierJinxPath);
-	const mappingFileParsed = parsedByPath.get(mappingPath);
 	const rolesParsed = parsedByPath.get(rolesPath);
 	const nightsheetParsed = parsedByPath.get(nightsheetPath);
 	const jinxParsed = parsedByPath.get(jinxPath);
 
-	assertSchemaValid(greedyParsed, validateScriptFile, greedyPath);
+	assertGreedyOverlay(overlayParsed, overlayPath);
 	assertSchemaValid(greedyJinxParsed, validateJinxData, greedyJinxPath);
 	assertSchemaValid(greedierJinxParsed, validateJinxData, greedierJinxPath);
 	assertSchemaValid(rolesParsed, validateScriptFile, rolesPath);
@@ -236,12 +209,9 @@ export async function loadLatestJson(options: {
 		assertSchemaValid(parsed, validateGreedierData, source.path);
 	}
 
-	if (!isMappingFile(mappingFileParsed)) {
-		throw new Error(`${mappingPath} has an unexpected shape.`);
+	if (!isChangelog(changelogParsed)) {
+		throw new Error(`${changelogPath} has an unexpected shape.`);
 	}
-
-	const { script: greedyScript, exportIds } = toBaseIds(greedyParsed as ScriptFile, mappingFileParsed, mappingPath);
-	const greedyDocument = parseScriptFile(greedyScript, greedyPath);
 
 	if (!isNightsheetFile(nightsheetParsed)) {
 		throw new Error(`${nightsheetPath} has an unexpected shape.`);
@@ -250,6 +220,15 @@ export async function loadLatestJson(options: {
 	if (!isCharacterEntryArray(rolesParsed)) {
 		throw new Error(`${rolesPath} must be an array of character objects.`);
 	}
+
+	const { script: greedyScript, exportIds } = materializeGreedy(
+		overlayParsed,
+		rolesParsed,
+		nightsheetParsed,
+		exceptionalCharacters,
+		scriptVersion(changelogParsed),
+	);
+	const greedyDocument = parseScriptFile(greedyScript, overlayPath);
 	const importedBaseRoles = rolesParsed.filter(
 		(entry) => entry.team !== 'loric' && entry.team !== 'traveller',
 	);

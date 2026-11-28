@@ -4,24 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-
-export type ChangelogSection = {
-	title: string;
-	changes: string[];
-};
-
-export type ChangelogRelease = {
-	version: string;
-	status: 'released' | 'unreleased';
-	date?: string;
-	title?: string;
-	sections: ChangelogSection[];
-};
-
-export type Changelog = {
-	schemaVersion: 1;
-	releases: ChangelogRelease[];
-};
+import type { Changelog, ChangelogRelease, ChangelogSection } from '../src/changelog.js';
 
 type MutableRelease = ChangelogRelease & {
 	explicitSectionTitles: Set<string>;
@@ -269,11 +252,6 @@ export function parseChangelog(markdown: string): Changelog {
 	}
 
 	return { schemaVersion: 1, releases };
-}
-
-export function scriptVersion(changelog: Changelog): string {
-	const [latest] = changelog.releases;
-	return `v${latest.version}${latest.status === 'unreleased' ? '-pre' : ''}`;
 }
 
 export async function materializeChangelog(repositoryRoot: string): Promise<void> {

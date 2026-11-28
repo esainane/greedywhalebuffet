@@ -107,6 +107,7 @@ export function materializeGreedy(
 		delete copy.edition;
 		if (copy.setup === false) delete copy.setup;
 		if (Array.isArray(copy.reminders) && copy.reminders.length === 0) delete copy.reminders;
+		if (Array.isArray(copy.remindersGlobal) && copy.remindersGlobal.length === 0) delete copy.remindersGlobal;
 		copy.id = role.id + override.why;
 		copy.image = new CatalogEntry(role, role.id, role.id).scriptImageUrls();
 		for (const night of ['firstNight', 'otherNight'] as const) {

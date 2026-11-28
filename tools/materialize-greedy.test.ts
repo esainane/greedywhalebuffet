@@ -43,6 +43,24 @@ describe('materialize greedy script', () => {
 		expect(result.script[0]).toMatchObject({ bootlegger: ['Exceptional: alpha or Another character.'] });
 	});
 
+	it('omits empty inherited global reminders while preserving non-empty reminders and overrides', () => {
+		const data = overlay();
+		data.overrides.beta = { why: 'qol', changes: {} };
+		const sourceRoles = [
+			{ ...roles[0], remindersGlobal: [] },
+			{ ...roles[1], remindersGlobal: ['Original'] },
+			roles[2],
+		];
+		const result = materializeGreedy(data, sourceRoles, nightsheet, exceptionalNames, 'v1.0');
+		const alpha = result.script.find((entry) => typeof entry === 'object' && entry.id === 'alphabalance');
+		expect(alpha).not.toHaveProperty('remindersGlobal');
+		expect(result.script).toContainEqual(expect.objectContaining({ id: 'betaqol', remindersGlobal: ['Original'] }));
+
+		data.overrides.alpha.changes.remindersGlobal = ['Added'];
+		const overridden = materializeGreedy(data, sourceRoles, nightsheet, exceptionalNames, 'v1.0');
+		expect(overridden.script).toContainEqual(expect.objectContaining({ id: 'alphabalance', remindersGlobal: ['Added'] }));
+	});
+
 	it('rejects empty, blank or duplicate exceptional names', () => {
 		for (const names of [[], [' '], ['alpha', 'alpha']]) {
 			expect(() => materializeGreedy(overlay(), roles, nightsheet, names, 'v1.0')).toThrow('exceptional-characters.json');

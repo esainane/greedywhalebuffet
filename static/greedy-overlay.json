@@ -313,9 +313,9 @@
       "changes": {
         "ability": "You are safe from the Demon. Each night, if your ability protected you, you learn this.",
         "flavor": "As The Spy said to the Heretic, as Mole said to Al-Hadashi, as people believing I’m not the Wraith… No. -Iceni",
-        "firstNight": 75,
+        "firstNight": "general",
         "firstNightReminder": "If the Soldier was protected, wake them and nod.",
-        "otherNight": 94,
+        "otherNight": "general",
         "otherNightReminder": "If the Soldier was protected, wake them and nod.",
         "reminders": [
           "Protected"

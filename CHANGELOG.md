@@ -11,7 +11,7 @@
 
 - Cannibal: Now uses modern TPI flavor text.
 - Summoner, Vigormortis: Now correctly inherits official properties.
-- Alchemist, Drunk, Hermit, Lunatic, Marionette, Scarlet Woman: Reminder tokens now match modern TPI capitalization.
+- Alchemist, Drunk, Hermit, Lunatic, Marionette, Scarlet Woman, Legion: Reminder tokens now match modern TPI capitalization.
 
 ## [v3.0.14] 2026-11-29
 

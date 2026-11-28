@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { GenerationContext, type CharacterResolver } from './data/catalog-entry.js';
-import { Catalog, NightOrderIndex, OneToOneIdMap, type CatalogParams } from './data/catalog.js';
+import { Catalog, NightOrderIndex, type CatalogParams } from './data/catalog.js';
 import { parseScriptFile, serializeScriptDocument } from './model/script-document.js';
 import { GENERATION_OPTION_NAMES } from './options.js';
 import type {
@@ -49,12 +48,13 @@ export function buildTestOptions(overrides: Partial<GenerationOptions> = {}): Ge
 	};
 }
 
-type TestCatalogParams = Partial<Omit<CatalogParams, 'baseScript'>> & {
+type TestCatalogParams = Partial<Omit<CatalogParams, 'baseScript' | 'exportIds'>> & {
 	baseScript?: ScriptFile;
 	greedyJson?: ScriptFile;
 	rolesData?: CharacterEntry[];
 	greedierCharactersData?: CatalogCharacter[];
-	greedyToBaseID?: Record<string, string>;
+	/** Export IDs by base ID, for base script entries the test treats as Greedy overrides. */
+	exportIds?: Record<string, string>;
 	nightsheetFile?: NightsheetFile;
 	official?: JinxFile;
 	greedy?: JinxFile;
@@ -77,7 +77,7 @@ export function createTestCatalog(params: TestCatalogParams = {}): Catalog {
 		baseScript: parseScriptFile(scriptEntries, 'synthetic'),
 		roles: params.roles ?? params.rolesData ?? [],
 		greedierCharacters: params.greedierCharacters ?? params.greedierCharactersData ?? [],
-		idMappings: params.idMappings ?? OneToOneIdMap.fromRecord(params.greedyToBaseID ?? {}),
+		exportIds: new Map(Object.entries(params.exportIds ?? {})),
 		nightOrder: params.nightOrder ?? new NightOrderIndex(params.nightsheetFile ?? { firstNight: [], otherNight: [] }),
 		officialJinxes: params.officialJinxes ?? params.official ?? params.jinxData ?? [],
 		greedyJinxes: params.greedyJinxes ?? params.greedy ?? params.greedyJinxData ?? [],
@@ -85,13 +85,6 @@ export function createTestCatalog(params: TestCatalogParams = {}): Catalog {
 	};
 
 	return Catalog.create(catalogParams);
-}
-
-export function createTestResolver(catalog: Catalog): CharacterResolver {
-	return {
-		catalog,
-		generationContext: new GenerationContext(),
-	};
 }
 
 export function cloneSerializedScript(catalog: Catalog): ScriptFile {

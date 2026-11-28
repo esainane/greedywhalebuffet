@@ -3,8 +3,8 @@
  */
 
 import type { ScriptFile, JinxFile } from './types.js';
-import type { CharacterResolver } from './data/catalog-entry.js';
 import type { Catalog } from './data/catalog.js';
+import { findOrExpandCharacter } from './generation-workspace.js';
 import { isNoDeathAtNightJinxPair } from './character-policy.js';
 import {
 	compareCanonicalJinxOrder,
@@ -16,20 +16,19 @@ import {
 function expandJinxSources(
 	data: ScriptFile,
 	jinxEntries: Readonly<JinxFile>,
-	resolver: CharacterResolver,
+	catalog: Catalog,
 ): void {
 	for (const source of jinxEntries) {
 		if (!source?.id) {
 			continue;
 		}
 
-		resolver.generationContext.findOrExpandCharacter(source.id, data, resolver.catalog);
+		findOrExpandCharacter(source.id, data, catalog);
 	}
 }
 
 function filterNoDeathAtNightJinxEntries(
 	jinxEntries: Readonly<JinxFile>,
-	catalog: Catalog,
 	includeNoDeathAtNight: boolean,
 ): JinxFile {
 	if (includeNoDeathAtNight) {
@@ -50,7 +49,7 @@ function filterNoDeathAtNightJinxEntries(
 			(jinx) =>
 				jinx?.id &&
 				typeof jinx.reason === 'string' &&
-				!isNoDeathAtNightJinxPair(sourceEntry.id, jinx.id, catalog),
+				!isNoDeathAtNightJinxPair(sourceEntry.id, jinx.id),
 		);
 
 		if (filteredJinxes.length === 0) {
@@ -69,7 +68,7 @@ function filterNoDeathAtNightJinxEntries(
 function getSortCharacterById(
 	id: string,
 	data: ScriptFile,
-	resolver: CharacterResolver,
+	catalog: Catalog,
 ): JinxSortCharacter {
 	const expandedCharacter = data.find(
 		(entry) =>
@@ -84,8 +83,7 @@ function getSortCharacterById(
 		return expandedSortCharacter;
 	}
 
-	const catalogEntry = resolver.catalog.lookupById(id)
-		?? resolver.catalog.lookupById(resolver.generationContext.resolveBaseIdFor(id, resolver.catalog));
+	const catalogEntry = catalog.lookupById(id);
 	if (catalogEntry) {
 		return characterToSortCharacter(catalogEntry.entry);
 	}
@@ -97,14 +95,14 @@ function toSortedJinxes(
 	sourceId: string,
 	mergedByTargetId: ReadonlyMap<string, string>,
 	data: ScriptFile,
-	resolver: CharacterResolver,
+	catalog: Catalog,
 ): { id: string; reason: string }[] {
-	const sourceCharacter = getSortCharacterById(sourceId, data, resolver);
+	const sourceCharacter = getSortCharacterById(sourceId, data, catalog);
 	const sortable = Array.from(mergedByTargetId, ([targetId, reason], index) => ({
 		targetId,
 		reason,
 		originalOrder: index,
-		targetCharacter: getSortCharacterById(targetId, data, resolver),
+		targetCharacter: getSortCharacterById(targetId, data, catalog),
 	}));
 
 	sortable.sort((a, b) =>
@@ -128,7 +126,7 @@ function toSortedJinxes(
 export function mergeJinxes(
 	data: ScriptFile,
 	jinxEntries: Readonly<JinxFile>,
-	resolver: CharacterResolver,
+	catalog: Catalog,
 	options?: { emptyReasonIsTombstone?: boolean },
 ): void {
 	const emptyReasonIsTombstone = options?.emptyReasonIsTombstone === true;
@@ -138,7 +136,7 @@ export function mergeJinxes(
 			continue;
 		}
 
-		const sourceEntry = resolver.generationContext.findOrExpandCharacter(source.id, data, resolver.catalog);
+		const sourceEntry = findOrExpandCharacter(source.id, data, catalog);
 		if (!sourceEntry) {
 			continue;
 		}
@@ -151,27 +149,26 @@ export function mergeJinxes(
 				continue;
 			}
 
-			const targetId = resolver.generationContext.findCharacterId(jinx.id, data, resolver.catalog);
 			const isBlankReason = jinx.reason.trim().length === 0;
 
 			if (isBlankReason) {
 				if (emptyReasonIsTombstone) {
-					mergedByTargetId.delete(targetId);
+					mergedByTargetId.delete(jinx.id);
 				}
 
 				continue;
 			}
 
-			mergedByTargetId.set(targetId, jinx.reason);
+			mergedByTargetId.set(jinx.id, jinx.reason);
 		}
 
-		sourceEntry.jinxes = toSortedJinxes(sourceEntry.id, mergedByTargetId, data, resolver);
+		sourceEntry.jinxes = toSortedJinxes(sourceEntry.id, mergedByTargetId, data, catalog);
 	}
 }
 
 export function applySelectedJinxes(
 	data: ScriptFile,
-	resolver: CharacterResolver,
+	catalog: Catalog,
 	options: {
 		includeOfficial: boolean;
 		includeGreedy: boolean;
@@ -179,22 +176,22 @@ export function applySelectedJinxes(
 		includeNoDeathAtNight: boolean;
 	},
 ): void {
-	const officialSource = options.includeOfficial ? resolver.catalog.officialJinxes : [];
-	const greedySource = options.includeGreedy ? resolver.catalog.greedyJinxes : [];
-	const greedierSource = options.includeGreedier ? resolver.catalog.greedierJinxes : [];
-	const official = filterNoDeathAtNightJinxEntries(officialSource, resolver.catalog, options.includeNoDeathAtNight);
-	const greedy = filterNoDeathAtNightJinxEntries(greedySource, resolver.catalog, options.includeNoDeathAtNight);
-	const greedier = filterNoDeathAtNightJinxEntries(greedierSource, resolver.catalog, options.includeNoDeathAtNight);
+	const officialSource = options.includeOfficial ? catalog.officialJinxes : [];
+	const greedySource = options.includeGreedy ? catalog.greedyJinxes : [];
+	const greedierSource = options.includeGreedier ? catalog.greedierJinxes : [];
+	const official = filterNoDeathAtNightJinxEntries(officialSource, options.includeNoDeathAtNight);
+	const greedy = filterNoDeathAtNightJinxEntries(greedySource, options.includeNoDeathAtNight);
+	const greedier = filterNoDeathAtNightJinxEntries(greedierSource, options.includeNoDeathAtNight);
 
 	if (official.length === 0 && greedy.length === 0 && greedier.length === 0) {
 		return;
 	}
 
-	expandJinxSources(data, official, resolver);
-	expandJinxSources(data, greedy, resolver);
-	expandJinxSources(data, greedier, resolver);
+	expandJinxSources(data, official, catalog);
+	expandJinxSources(data, greedy, catalog);
+	expandJinxSources(data, greedier, catalog);
 
-	mergeJinxes(data, official, resolver);
-	mergeJinxes(data, greedy, resolver, { emptyReasonIsTombstone: true });
-	mergeJinxes(data, greedier, resolver, { emptyReasonIsTombstone: true });
+	mergeJinxes(data, official, catalog);
+	mergeJinxes(data, greedy, catalog, { emptyReasonIsTombstone: true });
+	mergeJinxes(data, greedier, catalog, { emptyReasonIsTombstone: true });
 }

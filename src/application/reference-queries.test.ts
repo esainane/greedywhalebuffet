@@ -8,12 +8,11 @@ describe('deriveGreedyDifferences', () => {
 		const catalog = createTestCatalog({
 			baseScript: [
 				{ id: '_meta', name: 'Reference Script', bootlegger: ['The Demon receives no bluffs.'] },
-				{ id: 'summonerclean', name: 'Summoner', team: 'minion', ability: 'Greedy ability.' },
+				{ id: 'summoner', name: 'Summoner', team: 'minion', ability: 'Greedy ability.' },
 			],
 			rolesData: [
 				{ id: 'summoner', name: 'Summoner', team: 'minion', ability: 'You get 3 bluffs. Official ability.' },
 			],
-			greedyToBaseID: { summonerclean: 'summoner' },
 		});
 
 		const withNoBluffs = deriveGreedyDifferences(catalog, {
@@ -62,13 +61,13 @@ describe('deriveGreedyDifferences', () => {
 			baseScript: [
 				{ id: '_meta', name: 'Reference Script' },
 				{
-					id: 'alpha_greedy',
+					id: 'alpha',
 					name: 'Alpha',
 					team: 'townsfolk',
 					ability: 'Greedy Alpha ability',
 				},
 				{
-					id: 'beta_greedy',
+					id: 'beta',
 					name: 'Beta',
 					team: 'townsfolk',
 					ability: 'Same Beta ability',
@@ -88,10 +87,6 @@ describe('deriveGreedyDifferences', () => {
 					ability: 'Same Beta ability',
 				},
 			],
-			greedyToBaseID: {
-				alpha_greedy: 'alpha',
-				beta_greedy: 'beta',
-			},
 		});
 
 		const differences = deriveGreedyDifferences(catalog);
@@ -106,7 +101,7 @@ describe('deriveGreedyDifferences', () => {
 			baseScript: [
 				{ id: '_meta', name: 'Reference Script' },
 				{
-					id: 'alpha_greedy',
+					id: 'alpha',
 					name: 'Alpha',
 					team: 'townsfolk',
 					ability: 'Same Alpha ability',
@@ -128,9 +123,6 @@ describe('deriveGreedyDifferences', () => {
 					otherNightReminder: 'Official other reminder',
 				},
 			],
-			greedyToBaseID: {
-				alpha_greedy: 'alpha',
-			},
 		});
 
 		const differences = deriveGreedyDifferences(catalog, { showNonAbilityDifferences: true });
@@ -151,7 +143,7 @@ describe('deriveGreedyDifferences', () => {
 			baseScript: [
 				{ id: '_meta', name: 'Reference Script' },
 				{
-					id: 'alpha_greedy',
+					id: 'alpha',
 					name: 'Alpha',
 					team: 'townsfolk',
 					ability: 'Same Alpha ability',
@@ -167,9 +159,6 @@ describe('deriveGreedyDifferences', () => {
 					ability: 'Same Alpha ability',
 				},
 			],
-			greedyToBaseID: {
-				alpha_greedy: 'alpha',
-			},
 			nightsheetFile: {
 				firstNight: ['alpha'],
 				otherNight: ['alpha'],
@@ -190,7 +179,7 @@ describe('deriveGreedyDifferences', () => {
 			baseScript: [
 				{ id: '_meta', name: 'Reference Script' },
 				{
-					id: 'alpha_greedy',
+					id: 'alpha',
 					name: 'Alpha',
 					team: 'townsfolk',
 					ability: 'Same Alpha ability',
@@ -204,9 +193,6 @@ describe('deriveGreedyDifferences', () => {
 					ability: 'Same Alpha ability',
 				},
 			],
-			greedyToBaseID: {
-				alpha_greedy: 'alpha',
-			},
 		});
 
 		expect(deriveGreedyDifferences(catalog)).toEqual([]);

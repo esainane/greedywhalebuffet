@@ -1,3 +1,4 @@
+import { findOrExpandCharacter } from '../generation-workspace.js';
 import type { GenerationRule } from './types.js';
 import type { CharacterEntry } from '../types.js';
 
@@ -7,7 +8,7 @@ export const noDeathAtNightJinxRule: GenerationRule = {
 		if (options.useNoDeathAtNightJinxes) {
 			const promptOrder = workspace.catalog.otherNightOrder('riot') ?? workspace.catalog.otherNightOrder('leviathan') ?? 50;
 			for (const sourceId of ['leviathan', 'riot', 'armageddon']) {
-				const entry = workspace.generationContext.findOrExpandCharacter(sourceId, workspace.entries, workspace.catalog);
+				const entry = findOrExpandCharacter(sourceId, workspace.entries, workspace.catalog);
 				if (entry) {
 					entry.otherNight ??= promptOrder;
 				}
@@ -21,7 +22,7 @@ export const noDeathAtNightJinxRule: GenerationRule = {
 			}
 
 			const characterEntry = entry as CharacterEntry;
-			const baseId = workspace.generationContext.resolveBaseIdFor(characterEntry.id, workspace.catalog);
+			const baseId = characterEntry.id;
 			if (baseId !== 'leviathan' && baseId !== 'riot') {
 				continue;
 			}

@@ -8,7 +8,7 @@ export const jinxListingRule: GenerationRule = {
 			return;
 		}
 
-		applySelectedJinxes(workspace.entries, workspace, {
+		applySelectedJinxes(workspace.entries, workspace.catalog, {
 			includeOfficial: options.listOfficialJinxes,
 			includeGreedy: options.listGreedyJinxes,
 			includeGreedier: options.addGreedierHomebrew && options.listGreedyJinxes,

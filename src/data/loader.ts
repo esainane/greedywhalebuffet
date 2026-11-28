@@ -26,7 +26,7 @@ import greedierSchema from '../../schemas/greedier-schema.json';
 import jinxSchema from '../../schemas/jinx-schema.json';
 import { parseScriptFile } from '../model/script-document.js';
 import { nightOrderReferenceNames, resolveNightOrderReference } from '../night-order-reference.js';
-import { Catalog, OneToOneIdMap, NightOrderIndex } from './catalog.js';
+import { Catalog, NightOrderIndex } from './catalog.js';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
@@ -61,19 +61,25 @@ function isMappingFile(value: unknown): value is MappingFile {
 	return Object.values(value).every((entry) => typeof entry === 'string');
 }
 
-function assertOneToOneMapping(mappingFile: Readonly<MappingFile>, sourceName: string): void {
-	const sourceByTarget = new Map<string, string>();
-
-	for (const [sourceId, targetId] of Object.entries(mappingFile)) {
-		const existingSourceId = sourceByTarget.get(targetId);
-		if (existingSourceId !== undefined) {
-			throw new Error(
-				`${sourceName} is not one-to-one: "${existingSourceId}" and "${sourceId}" both map to "${targetId}".`,
-			);
+/** Rewrite exported Greedy IDs back to base IDs, returning the export IDs by base ID. */
+function toBaseIds(
+	script: ScriptFile,
+	mappingFile: Readonly<MappingFile>,
+	sourceName: string,
+): { script: ScriptFile; exportIds: Map<string, string> } {
+	const exportIds = new Map<string, string>();
+	const rewritten = script.map((entry) => {
+		if (!isCharacterEntry(entry) || !Object.hasOwn(mappingFile, entry.id)) {
+			return entry;
 		}
-
-		sourceByTarget.set(targetId, sourceId);
-	}
+		const baseId = mappingFile[entry.id];
+		if (exportIds.has(baseId)) {
+			throw new Error(`${sourceName} is not one-to-one: "${exportIds.get(baseId)}" and "${entry.id}" both map to "${baseId}".`);
+		}
+		exportIds.set(baseId, entry.id);
+		return { ...entry, id: baseId };
+	});
+	return { script: rewritten, exportIds };
 }
 
 function isNightsheetFile(value: unknown): value is NightsheetFile {
@@ -230,13 +236,12 @@ export async function loadLatestJson(options: {
 		assertSchemaValid(parsed, validateGreedierData, source.path);
 	}
 
-	const greedyDocument = parseScriptFile(greedyParsed as ScriptFile, greedyPath);
-
 	if (!isMappingFile(mappingFileParsed)) {
 		throw new Error(`${mappingPath} has an unexpected shape.`);
 	}
 
-	assertOneToOneMapping(mappingFileParsed, mappingPath);
+	const { script: greedyScript, exportIds } = toBaseIds(greedyParsed as ScriptFile, mappingFileParsed, mappingPath);
+	const greedyDocument = parseScriptFile(greedyScript, greedyPath);
 
 	if (!isNightsheetFile(nightsheetParsed)) {
 		throw new Error(`${nightsheetPath} has an unexpected shape.`);
@@ -251,9 +256,7 @@ export async function loadLatestJson(options: {
 	// Greedier references sort against the names exported in the Greedy script.
 	const nightOrderNames = nightOrderReferenceNames(
 		rolesParsed,
-		(greedyParsed as ScriptFile)
-			.filter(isCharacterEntry)
-			.map(({ id, name }) => ({ id: mappingFileParsed[id] ?? id, name })),
+		greedyScript.filter(isCharacterEntry),
 	);
 
 	const greedierCharactersById = new Map<string, CatalogCharacter>();
@@ -291,7 +294,7 @@ export async function loadLatestJson(options: {
 		baseScript: greedyDocument,
 		roles: importedBaseRoles,
 		greedierCharacters: greedierCharactersData,
-		idMappings: OneToOneIdMap.fromRecord(mappingFileParsed, mappingPath),
+		exportIds,
 		nightOrder: new NightOrderIndex(nightsheetParsed),
 		officialJinxes: jinxParsed as JinxFile,
 		greedyJinxes: greedyJinxParsed as JinxFile,

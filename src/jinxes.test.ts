@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogCharacter, CharacterEntry, JinxFile, ScriptFile } from './types.js';
 import { applySelectedJinxes } from './jinxes.js';
-import { cloneSerializedScript, createTestCatalog, createTestResolver } from './test-helpers.js';
+import { cloneSerializedScript, createTestCatalog } from './test-helpers.js';
 
 function getSourceEntry(data: ScriptFile): CharacterEntry | undefined {
 	return data.find(
@@ -44,10 +44,9 @@ describe('applySelectedJinxes', () => {
 			official,
 			greedy,
 		});
-		const resolver = createTestResolver(catalog);
 		const data = cloneSerializedScript(catalog);
 
-		applySelectedJinxes(data, resolver, {
+		applySelectedJinxes(data, catalog, {
 			includeOfficial: true,
 			includeGreedy: true,
 			includeGreedier: false,
@@ -76,10 +75,9 @@ describe('applySelectedJinxes', () => {
 			official,
 			greedy,
 		});
-		const resolver = createTestResolver(catalog);
 		const data = cloneSerializedScript(catalog);
 
-		applySelectedJinxes(data, resolver, {
+		applySelectedJinxes(data, catalog, {
 			includeOfficial: true,
 			includeGreedy: true,
 			includeGreedier: false,
@@ -117,10 +115,9 @@ describe('applySelectedJinxes', () => {
 			official,
 			greedy,
 		});
-		const resolver = createTestResolver(catalog);
 		const data = cloneSerializedScript(catalog);
 
-		applySelectedJinxes(data, resolver, {
+		applySelectedJinxes(data, catalog, {
 			includeOfficial: true,
 			includeGreedy: true,
 			includeGreedier: false,
@@ -158,24 +155,24 @@ describe('applySelectedJinxes', () => {
 			],
 		});
 		const filtered = cloneSerializedScript(catalog);
-		applySelectedJinxes(filtered, createTestResolver(catalog), {
+		applySelectedJinxes(filtered, catalog, {
 			includeOfficial: true,
 			includeGreedy: false,
 			includeGreedier: false,
 			includeNoDeathAtNight: false,
 		});
-		expect(getCharacterEntryById(filtered, 'leviathancustom')?.jinxes).toEqual([
+		expect(getCharacterEntryById(filtered, 'leviathan')?.jinxes).toEqual([
 			{ id: 'baron', reason: 'Unrelated pair' },
 		]);
 
 		const included = cloneSerializedScript(catalog);
-		applySelectedJinxes(included, createTestResolver(catalog), {
+		applySelectedJinxes(included, catalog, {
 			includeOfficial: true,
 			includeGreedy: false,
 			includeGreedier: false,
 			includeNoDeathAtNight: true,
 		});
-		expect(getCharacterEntryById(included, 'leviathancustom')?.jinxes).toEqual([
+		expect(getCharacterEntryById(included, 'leviathan')?.jinxes).toEqual([
 			{ id: 'soldier', reason: 'No-death-at-night pair' },
 			{ id: 'baron', reason: 'Unrelated pair' },
 		]);
@@ -210,7 +207,7 @@ describe('applySelectedJinxes', () => {
 			greedierCharactersData,
 		});
 		const withoutGreedier = cloneSerializedScript(catalog);
-		applySelectedJinxes(withoutGreedier, createTestResolver(catalog), {
+		applySelectedJinxes(withoutGreedier, catalog, {
 			includeOfficial: false,
 			includeGreedy: true,
 			includeGreedier: false,
@@ -221,7 +218,7 @@ describe('applySelectedJinxes', () => {
 		]);
 
 		const withGreedier = cloneSerializedScript(catalog);
-		applySelectedJinxes(withGreedier, createTestResolver(catalog), {
+		applySelectedJinxes(withGreedier, catalog, {
 			includeOfficial: false,
 			includeGreedy: true,
 			includeGreedier: true,

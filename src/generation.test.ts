@@ -42,7 +42,7 @@ describe('buildCopyPayload', () => {
 			greedyJson: [
 				{ id: '_meta', name: 'Test Script' },
 				{
-					id: 'leviathanclean',
+					id: 'leviathan',
 					name: 'Leviathan',
 					team: 'demon',
 					ability: 'Leviathan ability',
@@ -53,7 +53,7 @@ describe('buildCopyPayload', () => {
 					reminders: ['Day 1', 'Jinx Chosen'],
 				},
 				{
-					id: 'riotclean',
+					id: 'riot',
 					name: 'Riot',
 					team: 'demon',
 					ability: 'Riot ability',
@@ -63,9 +63,9 @@ describe('buildCopyPayload', () => {
 				},
 			],
 			greedierCharactersData: [],
-			greedyToBaseID: {
-				leviathanclean: 'leviathan',
-				riotclean: 'riot',
+			exportIds: {
+				leviathan: 'leviathanclean',
+				riot: 'riotclean',
 			},
 			rolesData: [
 				{
@@ -93,7 +93,7 @@ describe('buildCopyPayload', () => {
 		});
 
 		const payload = buildExportedScript(
-			new Set(['leviathanclean', 'riotclean']),
+			new Set(['leviathan', 'riot']),
 			buildTestOptions({ useNoDeathAtNightJinxes: false }),
 			catalog,
 		);

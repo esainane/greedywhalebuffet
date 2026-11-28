@@ -21,8 +21,7 @@ export const noDemonBluffsRule: GenerationRule = {
 			}
 
 			const characterEntry = entry as CharacterEntry;
-			const baseId = workspace.generationContext.resolveBaseIdFor(characterEntry.id, workspace.catalog);
-			if (baseId !== 'summoner') {
+			if (characterEntry.id !== 'summoner') {
 				continue;
 			}
 			if (characterEntry.ability.startsWith(SUMMONER_PREFIX)) {

@@ -48,7 +48,11 @@ function getMetaEntry(data: ScriptFile): { name: string; bootlegger: string[] } 
 }
 
 function getRoleTeamByBaseId(catalog: Catalog): Map<string, string> {
-	return new Map([...catalog.rolesById.values()].map((ce) => [ce.baseId, ce.entry.team] as const));
+	return new Map([...catalog.rolesById.values()].map((ce) => [ce.id, ce.entry.team] as const));
+}
+
+function getBaseIdByExportId(catalog: Catalog): Map<string, string> {
+	return new Map([...catalog.rolesById.keys()].flatMap((id) => [[id, id], [catalog.exportIdFor(id) ?? id, id]] as const));
 }
 
 function getFilterableBaseSelectionFromGreedy(catalog: Catalog): string[] {
@@ -167,7 +171,7 @@ describe('generation characterization fixtures', () => {
 
 		const selectedList = allFilterable.slice(0, 8);
 		const selectedCharacterIds = new Set(selectedList);
-		const blocked = getUnsatisfiedDependencyCharacterIds(selectedCharacterIds, catalog);
+		const blocked = getUnsatisfiedDependencyCharacterIds(selectedCharacterIds);
 		const expectedExportableSelected = selectedList.filter((id) => !blocked.has(id));
 
 		const payload = generate(
@@ -175,7 +179,8 @@ describe('generation characterization fixtures', () => {
 			catalog,
 		).script;
 		const exportedFilterableIds = getFilterableIdsFromPayload(payload);
-		const exportedIdSet = new Set(exportedFilterableIds.map((id) => catalog.resolveBaseId(id)));
+		const baseIdByExportId = getBaseIdByExportId(catalog);
+		const exportedIdSet = new Set(exportedFilterableIds.map((id) => baseIdByExportId.get(id) ?? id));
 		const { bootlegger } = getMetaEntry(payload);
 
 		for (const selectedId of expectedExportableSelected) {
@@ -387,7 +392,7 @@ describe('generation characterization fixtures', () => {
 
 	it('fixture: no-death-at-night jinxes are excluded by default and included when explicitly enabled', async () => {
 		const catalog = await loadFixtureData();
-		const selectedCharacterIds = new Set(['leviathanclean']);
+		const selectedCharacterIds = new Set(['leviathan']);
 
 		const excludedPayload = generate(
 			{ selectedCharacterIds, options: buildTestOptions({ listOfficialJinxes: true, useNoDeathAtNightJinxes: false }) },
@@ -426,6 +431,7 @@ describe('generation characterization fixtures', () => {
 
 		const parsed = JSON.parse(first) as ScriptFile;
 		const teamByBaseId = getRoleTeamByBaseId(catalog);
+		const baseIdByExportId = getBaseIdByExportId(catalog);
 		const sourceWithJinxes = parsed.find(
 			(entry) =>
 				typeof entry === 'object' &&
@@ -437,8 +443,7 @@ describe('generation characterization fixtures', () => {
 		expect(sourceWithJinxes).toBeDefined();
 
 		const ranks = (sourceWithJinxes?.jinxes ?? []).map((jinx) => {
-			const baseId = catalog.resolveBaseId(jinx.id);
-			return getTeamRank(teamByBaseId.get(baseId));
+			return getTeamRank(teamByBaseId.get(baseIdByExportId.get(jinx.id) ?? jinx.id));
 		});
 
 		for (let i = 1; i < ranks.length; i++) {

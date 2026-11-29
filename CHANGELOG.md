@@ -1,5 +1,11 @@
 # Changelog
 
+## [v3.0.14] Unreleased
+
+### Base Jinxes
+
+- Summoner/Riot: Removed.
+
 ## [v3.0.13] 2026-11-28
 
 ### Greedier Homebrew

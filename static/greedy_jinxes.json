@@ -258,10 +258,6 @@
       {
         "id": "golem",
         "reason": "An unused Summoner registers as the Demon to the Golem."
-      },
-      {
-        "id": "riot",
-        "reason": "If the Summoner summons a Riot, the Riot happens the next day."
       }
     ]
   },

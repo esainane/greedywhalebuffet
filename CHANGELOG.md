@@ -1,6 +1,6 @@
 # Changelog
 
-## [v3.0.14] Unreleased
+## [v3.0.14] 2026-11-29
 
 ### Base Jinxes
 

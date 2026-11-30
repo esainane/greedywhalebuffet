@@ -223,4 +223,38 @@ describe('SectionNavigation', () => {
 
 		expect(document.activeElement).toBe(jumpTrigger);
 	});
+
+	it('clears the load error and shows loading when retrying a failed changelog request', async () => {
+		const changelog = {
+			schemaVersion: 1,
+			releases: [
+				{
+					version: '3.0.6',
+					status: 'unreleased',
+					sections: [{ title: 'Options', changes: ['Loaded after retry.'] }],
+				},
+			],
+		};
+		let resolveRetry: (response: Response) => void = () => {};
+		const fetchMock = vi.fn()
+			.mockResolvedValueOnce(new Response('', { status: 503 }))
+			.mockReturnValueOnce(new Promise<Response>((resolve) => {
+				resolveRetry = resolve;
+			}));
+		vi.stubGlobal('fetch', fetchMock);
+		setup();
+
+		const user = userEvent.setup();
+		await user.click(screen.getAllByRole('button', { name: /changelog/i })[0]);
+		await screen.findByText(/could not load the changelog/i);
+
+		await user.click(screen.getByRole('button', { name: 'Retry' }));
+		expect(screen.queryByText(/could not load the changelog/i)).not.toBeInTheDocument();
+		expect(screen.getByText('Loading changelog…')).toBeInTheDocument();
+
+		resolveRetry(new Response(JSON.stringify(changelog), { status: 200 }));
+		await screen.findByText('Loaded after retry.');
+		expect(screen.queryByText('Loading changelog…')).not.toBeInTheDocument();
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
 });

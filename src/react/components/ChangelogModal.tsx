@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isChangelog, type Changelog } from '../../changelog.js';
 import { restoreFocus } from '../shared/restoreFocus.js';
@@ -94,8 +94,7 @@ export function ChangelogModal(props: ChangelogModalProps): React.JSX.Element | 
 		}
 		onClose();
 	};
-	const closeDialogRef = useRef(closeDialog);
-	closeDialogRef.current = closeDialog;
+	const onEscape = useEffectEvent(closeDialog);
 
 	useEffect(() => {
 		if (changelog) {
@@ -103,9 +102,6 @@ export function ChangelogModal(props: ChangelogModalProps): React.JSX.Element | 
 		}
 
 		const controller = new AbortController();
-		setLoadState('loading');
-		setLoadError(null);
-		setStorageError(null);
 
 		const loadChangelog = async () => {
 			try {
@@ -159,7 +155,7 @@ export function ChangelogModal(props: ChangelogModalProps): React.JSX.Element | 
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
 				event.preventDefault();
-				closeDialogRef.current();
+				onEscape();
 				return;
 			}
 			if (event.key !== 'Tab' || !dialogRef.current) {
@@ -251,6 +247,9 @@ export function ChangelogModal(props: ChangelogModalProps): React.JSX.Element | 
 							type="button"
 							className="secondary"
 							onClick={() => {
+								setLoadState('loading');
+								setLoadError(null);
+								setStorageError(null);
 								setRetryCount((count) => count + 1);
 							}}
 						>

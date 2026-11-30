@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isChangelog, type Changelog } from '../../changelog.js';
+import { restoreFocus } from '../shared/restoreFocus.js';
 
 type ChangelogModalProps = {
 	isOpen: boolean;
@@ -190,13 +191,7 @@ export function ChangelogModal(props: ChangelogModalProps): React.JSX.Element | 
 		return () => {
 			document.body.classList.remove('changelog-modal-open');
 			document.removeEventListener('keydown', onKeyDown);
-			if (triggerRef.current?.isConnected) {
-				triggerRef.current.focus();
-			} else if (fallbackFocusRef.current?.isConnected) {
-				fallbackFocusRef.current.focus();
-			} else {
-				previousFocus?.focus();
-			}
+			restoreFocus([triggerRef, fallbackFocusRef], previousFocus);
 		};
 	}, [fallbackFocusRef, isOpen, onClose, triggerRef]);
 

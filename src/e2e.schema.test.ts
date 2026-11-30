@@ -100,7 +100,7 @@ function chunkSelectionForSchema(
 describe('end-to-end schema validation', () => {
 	it('validates generated scripts against the vendored schema for every non-ban option combination', async () => {
 		const originalFetch = globalThis.fetch;
-		globalThis.fetch = createStaticFetch(staticRoot) as typeof fetch;
+		globalThis.fetch = createStaticFetch(staticRoot);
 
 		try {
 			const { catalog } = await loadLatestJson();

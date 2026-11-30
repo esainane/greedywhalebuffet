@@ -237,7 +237,7 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 
 	if (version === CURRENT_PREFERENCES_VERSION) {
 		return {
-			preferences: normalizeStoredPreferences(parsedRecord as StoredPreferencesV5),
+			preferences: normalizeStoredPreferences(parsedRecord),
 			migrated: false,
 			parseError: false,
 		};
@@ -245,7 +245,7 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 
 	if (version === 4) {
 		return {
-			preferences: migratePreferencesToV5(normalizeStoredPreferences(parsedRecord as StoredPreferencesV4)),
+			preferences: migratePreferencesToV5(normalizeStoredPreferences(parsedRecord)),
 			migrated: true,
 			parseError: false,
 		};
@@ -253,7 +253,7 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 
 	if (version === 3) {
 		return {
-			preferences: migratePreferencesToV5(migratePreferencesToV4(parsedRecord as StoredPreferencesV3)),
+			preferences: migratePreferencesToV5(migratePreferencesToV4(parsedRecord)),
 			migrated: true,
 			parseError: false,
 		};
@@ -262,7 +262,7 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 	if (version === 2) {
 		return {
 			preferences: migratePreferencesToV5(migratePreferencesToV4(
-				migratePreferencesToV3(parsedRecord as StoredPreferencesV2),
+				migratePreferencesToV3(parsedRecord),
 			)),
 			migrated: true,
 			parseError: false,
@@ -273,7 +273,7 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 		return {
 			preferences: migratePreferencesToV5(migratePreferencesToV4(
 				migratePreferencesToV3(
-					migratePreferencesToV2(parsedRecord as StoredPreferencesLegacy | StoredPreferencesV1),
+					migratePreferencesToV2(parsedRecord),
 				),
 			)),
 			migrated: true,

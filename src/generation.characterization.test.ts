@@ -20,7 +20,7 @@ const staticRoot = path.join(repoRoot, 'static');
 async function loadFixtureData(): Promise<Catalog> {
 	const { loadLatestJson } = await import('./data/loader.js');
 	const originalFetch = globalThis.fetch;
-	globalThis.fetch = createStaticFetch(staticRoot) as typeof fetch;
+	globalThis.fetch = createStaticFetch(staticRoot);
 
 	try {
 		return (await loadLatestJson()).catalog;

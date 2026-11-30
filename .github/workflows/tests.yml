@@ -81,7 +81,7 @@ jobs:
         run: pnpm test:e2e
 
   playwright-smoke-test:
-    needs: build
+    needs: warm-cache
     runs-on: ubuntu-latest
     steps:
       - name: Shared setup

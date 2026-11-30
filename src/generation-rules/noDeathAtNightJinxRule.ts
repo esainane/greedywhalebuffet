@@ -1,3 +1,4 @@
+import { NO_DEATH_AT_NIGHT_DEMON_IDS } from '../character-policy.js';
 import { findOrExpandCharacter } from '../generation-workspace.js';
 import type { GenerationRule } from './types.js';
 
@@ -11,7 +12,7 @@ export const noDeathAtNightJinxRule: GenerationRule = {
 			if (promptOrder === undefined) {
 				throw new Error('No Death At Night jinxes require a night-order position for Riot or Leviathan.');
 			}
-			for (const sourceId of ['leviathan', 'riot', 'armageddon']) {
+			for (const sourceId of NO_DEATH_AT_NIGHT_DEMON_IDS) {
 				const entry = findOrExpandCharacter(sourceId, workspace.entries, workspace.catalog);
 				if (entry) {
 					entry.otherNight ??= promptOrder;

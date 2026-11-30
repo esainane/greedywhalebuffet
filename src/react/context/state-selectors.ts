@@ -10,7 +10,7 @@ export type GenerationProjection = {
 	displayScriptName: string;
 };
 
-export function selectCatalog(state: AppSourceState): Catalog | null {
+export function selectCatalog(state: Pick<AppSourceState, 'catalogLoad'>): Catalog | null {
 	if (state.catalogLoad.kind === 'ready' || state.catalogLoad.kind === 'stale') {
 		return state.catalogLoad.catalog;
 	}
@@ -29,7 +29,7 @@ export function selectStatus(state: AppSourceState): { message: string; tone: St
 	};
 }
 
-export function selectCharacterView(state: AppSourceState): {
+export function selectCharacterView(state: Pick<AppSourceState, 'catalogLoad' | 'preferences'>): {
 	baseCharacters: SelectableCharacter[];
 	greedierCharacters: SelectableCharacter[];
 	visibleCharacters: SelectableCharacter[];
@@ -74,7 +74,9 @@ export function selectGenerationProjection(
 	};
 }
 
-export function selectGenerationResult(state: AppSourceState): GenerationResult | null {
+export function selectGenerationResult(
+	state: Pick<AppSourceState, 'catalogLoad' | 'preferences' | 'selectedCharacterIds'>,
+): GenerationResult | null {
 	const catalog = selectCatalog(state);
 	if (!catalog) {
 		return null;

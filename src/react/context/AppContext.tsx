@@ -346,13 +346,14 @@ export function AppProvider(props: AppProviderProps): React.JSX.Element {
 	const catalog = useMemo(() => deriveCatalog(state.catalogLoad), [state.catalogLoad]);
 	const options = state.preferences.options;
 	const greedierSortBySet = state.preferences.greedierSortBySet;
+	const { catalogLoad, preferences, selectedCharacterIds } = state;
 	const generationResult = useMemo<GenerationResult | null>(
-		() => selectGenerationResult(state),
-		[state.catalogLoad, state.preferences, state.selectedCharacterIds],
+		() => selectGenerationResult({ catalogLoad, preferences, selectedCharacterIds }),
+		[catalogLoad, preferences, selectedCharacterIds],
 	);
 	const { baseCharacters, greedierCharacters } = useMemo(
-		() => selectCharacterView(state),
-		[state.catalogLoad, state.preferences],
+		() => selectCharacterView({ catalogLoad, preferences }),
+		[catalogLoad, preferences],
 	);
 
 	const setStatus = useCallback((message: string, tone: StatusTone = 'info') => {

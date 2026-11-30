@@ -8,7 +8,8 @@
   "source": "src/index.html",
   "scripts": {
     "start": "pnpm tool:materialize && parcel",
-    "build": "pnpm tool:materialize && parcel build",
+    "build": "pnpm tool:materialize && pnpm clean && parcel build",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "tool:materialize": "tsx tools/materialize.ts",
     "tool:materialize-changelog": "tsx tools/materialize-changelog.ts",
     "tool:materialize-greedy": "tsx tools/materialize-greedy.ts",

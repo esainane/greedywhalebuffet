@@ -50,15 +50,15 @@ export function ControlsPanel(): React.JSX.Element {
 	const charactersToRemove = Math.max(0, exportedEntryCount - BOTC_SCRIPT_ENTRY_LIMIT);
 
 	const onSubmit = useCallback(
-		async (event: React.SubmitEvent<HTMLFormElement>) => {
+		(event: React.SubmitEvent<HTMLFormElement>) => {
 			event.preventDefault();
-			await actions.copyToClipboard();
+			void actions.copyToClipboard();
 		},
 		[actions],
 	);
 
-	const onReload = useCallback(async () => {
-		await actions.reload();
+	const onReload = useCallback(() => {
+		void actions.reload();
 	}, [actions]);
 
 	const onReset = useCallback(() => {

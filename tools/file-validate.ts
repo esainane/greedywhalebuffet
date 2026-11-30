@@ -16,8 +16,8 @@ type CliOptions = {
 	schema: SchemaName;
 };
 
-const HELP = `Usage: pnpm file-validate <file> [schema]
-       pnpm file-validate <file> --schema <schema>
+const HELP = `Usage: pnpm tool:file-validate <file> [schema]
+       pnpm tool:file-validate <file> --schema <schema>
 
 Validate a JSON file against one of the repository's schemas.
 

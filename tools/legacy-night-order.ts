@@ -18,15 +18,15 @@ type CliOptions = {
 	plainText: boolean;
 };
 
-const HELP = `Usage: pnpm night-order [options]
+const HELP = `Usage: pnpm tool:night-order [options]
 
 Generate legacy firstNight and otherNight orders through the standard script pipeline.
 
 Options:
   --greedier  Include every Greedier character
   --text      Print name, order number, and reminder as tab-separated text
-  --names       Print names instead of IDs in JSON output
-  -h, --help    Show this help`;
+  --names     Print names instead of IDs in JSON output
+  -h, --help  Show this help`;
 
 function parseArgs(args: readonly string[]): CliOptions | null {
 	const options: CliOptions = {

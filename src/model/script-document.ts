@@ -9,6 +9,14 @@ function isMetaEntry(value: unknown): value is MetaEntry {
 	return entry.id === '_meta' && typeof entry.name === 'string';
 }
 
+export function scriptEntryId(entry: ScriptEntry): string {
+	return typeof entry === 'string' ? entry : entry.id;
+}
+
+export function hasScriptEntry(entries: readonly ScriptEntry[], id: string): boolean {
+	return entries.some((entry) => scriptEntryId(entry) === id);
+}
+
 function isScriptEntry(value: unknown): value is ScriptEntry {
 	if (typeof value === 'string') {
 		return true;

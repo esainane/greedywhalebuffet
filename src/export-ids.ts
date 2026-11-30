@@ -1,3 +1,4 @@
+import { scriptEntryId } from './model/script-document.js';
 import type { CharacterEntry, ScriptEntry, ScriptFile } from './types.js';
 
 /**
@@ -25,7 +26,7 @@ export function assignExportIds(
 
 	const seen = new Set<string>();
 	for (const entry of exported) {
-		const id = typeof entry === 'string' ? entry : entry.id;
+		const id = scriptEntryId(entry);
 		if (seen.has(id)) {
 			throw new Error(`Export ID collision: "${id}" appears more than once.`);
 		}

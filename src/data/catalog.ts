@@ -10,6 +10,7 @@ import type {
 } from '../types.js';
 import { CatalogEntry } from './catalog-entry.js';
 import { CUSTOM_CHARACTER_ID_SUFFIX, FILTERABLE_TEAMS, NON_SELECTABLE_BASE_SCRIPT_IDS } from '../constants.js';
+import { scriptEntryId } from '../model/script-document.js';
 
 export type CatalogParams = {
 	baseScript: ScriptDocument;
@@ -178,7 +179,7 @@ export class Catalog {
 		const characters: SelectableCharacter[] = [];
 
 		for (const entry of this.baseScript.entries) {
-			const id = typeof entry === 'string' ? entry : entry.id;
+			const id = scriptEntryId(entry);
 			if (id === 'choosechars') continue;
 			if (NON_SELECTABLE_BASE_SCRIPT_IDS.has(id)) continue;
 

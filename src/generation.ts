@@ -2,6 +2,7 @@ import type { GenerationOptions, GenerationRequest, GenerationResult, Generation
 import type { Catalog } from './data/catalog.js';
 import { getDependencyDiagnostics } from './dependencies.js';
 import { GenerationWorkspace } from './generation-workspace.js';
+import { scriptEntryId } from './model/script-document.js';
 import { SOURCE_COMPOSITION_RULES, TRANSFORMATION_RULES } from './generation-rules/index.js';
 
 function applyGenerationRules(
@@ -24,7 +25,7 @@ function applyGenerationRules(
 export function generateReferenceEntries(catalog: Catalog, options: GenerationOptions): readonly ScriptEntry[] {
 	const workspace = new GenerationWorkspace(catalog);
 	const allIds = new Set([
-		...workspace.entries.map((entry) => (typeof entry === 'string' ? entry : entry.id)),
+		...workspace.entries.map(scriptEntryId),
 		...catalog.greedierById.keys(),
 	]);
 	applyGenerationRules(workspace, options, allIds);

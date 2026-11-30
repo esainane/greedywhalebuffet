@@ -1,5 +1,5 @@
 import type { Catalog } from './data/catalog.js';
-import { NIGHT_ORDER_SPECIAL_NAMES } from './night-order-reference.js';
+import { NIGHT_ORDER_SPECIAL_NAMES, nightOrderCollator } from './night-order-reference.js';
 import type { CharacterEntry, ScriptFile } from './types.js';
 
 export type Night = 'firstNight' | 'otherNight';
@@ -17,7 +17,7 @@ export type LegacyNightOrders = {
 	readonly otherNight: readonly LegacyNightOrderEntry[];
 };
 
-const ALWAYS_INCLUDED_IDS = new Set(['dusk', 'dawn', 'minioninfo', 'demoninfo']);
+const ALWAYS_INCLUDED_IDS = new Set(Object.keys(NIGHT_ORDER_SPECIAL_NAMES));
 
 const ANSI_RESET = '\u001B[0m';
 const ANSI_BOLD = '\u001B[1m';
@@ -33,7 +33,7 @@ function reminderFieldFor(night: Night): 'firstNightReminder' | 'otherNightRemin
 }
 
 function compareIds(left: LegacyNightOrderEntry, right: LegacyNightOrderEntry): number {
-	return left.id.localeCompare(right.id, undefined, { sensitivity: 'base' }) || left.id.localeCompare(right.id);
+	return nightOrderCollator.compare(left.id, right.id) || left.id.localeCompare(right.id, 'en');
 }
 
 function entryForCharacter(

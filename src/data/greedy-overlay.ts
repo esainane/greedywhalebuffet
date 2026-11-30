@@ -8,6 +8,7 @@ import overlaySchema from '../../schemas/greedy-overlay-schema.json';
 import exceptionalCharactersSchema from '../../schemas/exceptional-characters-schema.json';
 import scriptSchema from '../../schemas/script-schema.json';
 import { CatalogEntry } from './catalog-entry.js';
+import { getCoreTeamRank, SYNTHETIC_CHARACTER_IDS } from '../constants.js';
 import { nightOrderCollator, nightOrderReferenceNames, resolveNightOrderReference } from '../night-order-reference.js';
 import { formatNaturalList } from '../text-helpers.js';
 import type { CharacterEntry, MetaEntry, NightsheetFile, ScriptFile } from '../types.js';
@@ -43,8 +44,6 @@ export function assertGreedyOverlay(value: unknown, sourceName: string): asserts
 	if (!validateOverlay(value)) throw new Error(`${sourceName}: ${ajv.errorsText(validateOverlay.errors)}`);
 }
 
-const teams = ['townsfolk', 'outsider', 'minion', 'demon'];
-
 export function materializeGreedy(
 	overlay: GreedyOverlay,
 	roles: readonly CharacterEntry[],
@@ -77,7 +76,7 @@ export function materializeGreedy(
 		bootlegger: lines.map((line) => line.replace(placeholder, formatNaturalList(exceptionalNames, 'or'))),
 	};
 	const syntheticById = new Map(overlay.synthetic.map((entry) => [entry.id, entry]));
-	const syntheticIds = ['choosechars', 'choosetravs', 'dealerschoice', 'choosecharsdummy'];
+	const syntheticIds = SYNTHETIC_CHARACTER_IDS;
 	if (syntheticById.size !== syntheticIds.length || syntheticIds.some((id) => !syntheticById.has(id) || roleIds.has(id))) {
 		throw new Error('Overlay must define the four distinct synthetic characters without colliding with official roles.');
 	}
@@ -85,7 +84,7 @@ export function materializeGreedy(
 	const exportIds = new Map<string, string>();
 	const exported = new Set<string>();
 	for (const [id, override] of Object.entries(overlay.overrides)) {
-		if (!byId.has(id) || !teams.includes(byId.get(id)!.team)) {
+		if (!byId.has(id) || getCoreTeamRank(byId.get(id)!.team) === Number.MAX_SAFE_INTEGER) {
 			throw new Error(`Override "${id}" is not a core-team role.`);
 		}
 		const exportId = id + override.why;
@@ -95,7 +94,7 @@ export function materializeGreedy(
 		exportIds.set(id, exportId);
 		exported.add(exportId);
 	}
-	for (const role of roles.filter((entry) => teams.includes(entry.team))) {
+	for (const role of roles.filter((entry) => getCoreTeamRank(entry.team) !== Number.MAX_SAFE_INTEGER)) {
 		const customId = `${role.id}custom`;
 		if (roleIds.has(customId) || syntheticById.has(customId) || exported.has(customId)) {
 			throw new Error(`Automatic expansion ID "${customId}" collides with another character.`);
@@ -103,8 +102,10 @@ export function materializeGreedy(
 	}
 
 	const entries: ScriptFile = [meta, syntheticById.get('choosechars')!];
-	const sorted = roles.filter((role) => teams.includes(role.team))
-		.sort((a, b) => teams.indexOf(a.team) - teams.indexOf(b.team) || nightOrderCollator.compare(a.name, b.name));
+	const sorted = roles.filter((role) => getCoreTeamRank(role.team) !== Number.MAX_SAFE_INTEGER)
+		.sort((a, b) => getCoreTeamRank(a.team)
+			- getCoreTeamRank(b.team)
+			|| nightOrderCollator.compare(a.name, b.name));
 	for (const role of sorted) {
 		const override = overlay.overrides[role.id];
 		if (!override) {

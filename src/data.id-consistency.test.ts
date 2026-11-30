@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'vitest';
+import { SYNTHETIC_CHARACTER_IDS } from './constants.js';
 import { assertNoIssues, readJson } from './test-helpers.js';
 import type {
 	CharacterBase,
@@ -15,7 +16,7 @@ import type { DataSourcesManifest } from './data/manifest.js';
 
 const CHARACTER_TEAM_ORDER = ['townsfolk', 'outsider', 'minion', 'demon', 'traveller', 'fabled', 'loric'];
 const CHARACTER_TEAM_RANK = new Map(CHARACTER_TEAM_ORDER.map((team, index) => [team, index]));
-const GREEDY_EXCEPTIONS = new Set(['choosechars', 'choosecharsdummy', 'dealerschoice', '_meta']);
+const GREEDY_EXCEPTIONS = new Set([...SYNTHETIC_CHARACTER_IDS, '_meta']);
 const NIGHTSHEET_EXCEPTIONS = new Set([
 	'dusk',
 	'dawn',

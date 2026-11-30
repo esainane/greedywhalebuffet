@@ -5,7 +5,12 @@ export const noDeathAtNightJinxRule: GenerationRule = {
 	name: 'useNoDeathAtNightJinxes',
 	apply({ workspace, options }) {
 		if (options.useNoDeathAtNightJinxes) {
-			const promptOrder = workspace.catalog.otherNightOrder('riot') ?? workspace.catalog.otherNightOrder('leviathan') ?? 50;
+			const promptOrder =
+				workspace.catalog.otherNightOrder('riot')
+				?? workspace.catalog.otherNightOrder('leviathan');
+			if (promptOrder === undefined) {
+				throw new Error('No Death At Night jinxes require a night-order position for Riot or Leviathan.');
+			}
 			for (const sourceId of ['leviathan', 'riot', 'armageddon']) {
 				const entry = findOrExpandCharacter(sourceId, workspace.entries, workspace.catalog);
 				if (entry) {

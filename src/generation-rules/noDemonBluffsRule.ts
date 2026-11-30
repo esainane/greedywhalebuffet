@@ -1,4 +1,3 @@
-import { CharacterEntry } from '../types.js';
 import type { GenerationRule } from './types.js';
 
 const NO_DEMON_BLUFFS = 'The Demon receives no bluffs.';
@@ -20,14 +19,13 @@ export const noDemonBluffsRule: GenerationRule = {
 				continue;
 			}
 
-			const characterEntry = entry as CharacterEntry;
-			if (characterEntry.id !== 'summoner') {
+			if (entry.id !== 'summoner') {
 				continue;
 			}
-			if (characterEntry.ability.startsWith(SUMMONER_PREFIX)) {
+			if (entry.ability.startsWith(SUMMONER_PREFIX)) {
 				continue;
 			}
-			characterEntry.ability = SUMMONER_PREFIX + characterEntry.ability;
+			entry.ability = SUMMONER_PREFIX + entry.ability;
 		}
 	},
 };

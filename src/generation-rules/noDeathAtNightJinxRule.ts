@@ -1,6 +1,5 @@
 import { findOrExpandCharacter } from '../generation-workspace.js';
 import type { GenerationRule } from './types.js';
-import type { CharacterEntry } from '../types.js';
 
 export const noDeathAtNightJinxRule: GenerationRule = {
 	name: 'useNoDeathAtNightJinxes',
@@ -21,8 +20,7 @@ export const noDeathAtNightJinxRule: GenerationRule = {
 				continue;
 			}
 
-			const characterEntry = entry as CharacterEntry;
-			const baseId = characterEntry.id;
+			const baseId = entry.id;
 			if (baseId !== 'leviathan' && baseId !== 'riot') {
 				continue;
 			}
@@ -35,34 +33,34 @@ export const noDeathAtNightJinxRule: GenerationRule = {
 			const upstreamEntry = upstream.entry;
 			const firstNight = workspace.catalog.firstNightOrder(baseId);
 			if (firstNight === undefined) {
-				delete characterEntry.firstNight;
+				delete entry.firstNight;
 			} else {
-				characterEntry.firstNight = firstNight;
+				entry.firstNight = firstNight;
 			}
 
 			const otherNight = workspace.catalog.otherNightOrder(baseId);
 			if (otherNight === undefined) {
-				delete characterEntry.otherNight;
+				delete entry.otherNight;
 			} else {
-				characterEntry.otherNight = otherNight;
+				entry.otherNight = otherNight;
 			}
 
 			if (typeof upstreamEntry.firstNightReminder === 'string') {
-				characterEntry.firstNightReminder = upstreamEntry.firstNightReminder;
+				entry.firstNightReminder = upstreamEntry.firstNightReminder;
 			} else {
-				delete characterEntry.firstNightReminder;
+				delete entry.firstNightReminder;
 			}
 
 			if (typeof upstreamEntry.otherNightReminder === 'string') {
-				characterEntry.otherNightReminder = upstreamEntry.otherNightReminder;
+				entry.otherNightReminder = upstreamEntry.otherNightReminder;
 			} else {
-				delete characterEntry.otherNightReminder;
+				delete entry.otherNightReminder;
 			}
 
 			if (Array.isArray(upstreamEntry.reminders)) {
-				characterEntry.reminders = [...upstreamEntry.reminders];
+				entry.reminders = [...upstreamEntry.reminders];
 			} else {
-				delete characterEntry.reminders;
+				delete entry.reminders;
 			}
 		}
 	},

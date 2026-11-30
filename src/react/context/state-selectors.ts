@@ -3,9 +3,11 @@ import type { Catalog } from '../../data/catalog.js';
 import type { GenerationDiagnostic, GenerationOptions, GenerationResult, SelectableCharacter } from '../../types.js';
 import type { AppSourceState, StatusTone } from './AppContext.js';
 
-type GeneratedProjection = {
-	catalog: Catalog | null;
+export type GenerationProjection = {
 	generationResult: GenerationResult | null;
+	dependencyDiagnostics: readonly GenerationDiagnostic[];
+	unsatisfiedDependencyCharacterIds: Set<string>;
+	displayScriptName: string;
 };
 
 export function selectCatalog(state: AppSourceState): Catalog | null {
@@ -53,13 +55,29 @@ export function selectCharacterView(state: AppSourceState): {
 	};
 }
 
-function deriveGeneratedProjection(state: AppSourceState): GeneratedProjection {
+export function selectGenerationProjection(
+	state: AppSourceState,
+	generationResult: GenerationResult | null = selectGenerationResult(state),
+): GenerationProjection {
+	const catalog = selectCatalog(state);
+	const dependencyDiagnostics = generationResult?.diagnostics ?? [];
+
+	return {
+		generationResult,
+		dependencyDiagnostics,
+		unsatisfiedDependencyCharacterIds: new Set(
+			dependencyDiagnostics.map((diagnostic) => diagnostic.characterId),
+		),
+		displayScriptName: generationResult?.scriptName
+			?? catalog?.baseScript.meta.name
+			?? (state.catalogLoad.kind === 'error' ? 'Unavailable' : 'Loading...'),
+	};
+}
+
+export function selectGenerationResult(state: AppSourceState): GenerationResult | null {
 	const catalog = selectCatalog(state);
 	if (!catalog) {
-		return {
-			catalog: null,
-			generationResult: null,
-		};
+		return null;
 	}
 
 	const generated = generateScript(
@@ -67,36 +85,19 @@ function deriveGeneratedProjection(state: AppSourceState): GeneratedProjection {
 		catalog,
 	);
 
-	return {
-		catalog,
-		generationResult: generated.kind === 'success' ? generated.result : null,
-	};
-}
-
-export function selectGenerationResult(state: AppSourceState): GenerationResult | null {
-	return deriveGeneratedProjection(state).generationResult;
+	return generated.kind === 'success' ? generated.result : null;
 }
 
 export function selectDependencyDiagnostics(state: AppSourceState): readonly GenerationDiagnostic[] {
-	const generationResult = selectGenerationResult(state);
-	return generationResult?.diagnostics ?? [];
+	return selectGenerationProjection(state).dependencyDiagnostics;
 }
 
 export function selectUnsatisfiedDependencyCharacterIds(state: AppSourceState): Set<string> {
-	return new Set(selectDependencyDiagnostics(state).map((diagnostic) => diagnostic.characterId));
+	return selectGenerationProjection(state).unsatisfiedDependencyCharacterIds;
 }
 
 export function selectDisplayScriptName(state: AppSourceState): string {
-	const { catalog, generationResult } = deriveGeneratedProjection(state);
-	if (generationResult) {
-		return generationResult.scriptName;
-	}
-
-	if (catalog) {
-		return catalog.baseScript.meta.name;
-	}
-
-	return state.catalogLoad.kind === 'error' ? 'Unavailable' : 'Loading...';
+	return selectGenerationProjection(state).displayScriptName;
 }
 
 export function selectGenerationOptions(state: AppSourceState): GenerationOptions {

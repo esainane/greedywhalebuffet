@@ -274,6 +274,10 @@ const MISSING_NOTIFICATION = Symbol('missing_notification_context');
 const NotificationContext = createContext<Notification | null | typeof MISSING_NOTIFICATION>(
 	MISSING_NOTIFICATION,
 );
+const MISSING_GENERATION_RESULT = Symbol('missing_generation_result_context');
+const GenerationResultContext = createContext<
+	GenerationResult | null | typeof MISSING_GENERATION_RESULT
+>(MISSING_GENERATION_RESULT);
 const AppActionsContext = createContext<AppActions | null>(null);
 
 function deriveCatalog(catalogLoad: CatalogLoadState): Catalog | null {
@@ -316,6 +320,14 @@ export function useNotificationState(): Notification | null {
 	return context;
 }
 
+export function useGenerationResultState(): GenerationResult | null {
+	const context = useContext(GenerationResultContext);
+	if (context === MISSING_GENERATION_RESULT) {
+		throw new Error('useGenerationResultState must be used inside AppProvider.');
+	}
+	return context;
+}
+
 export function useAppActions(): AppActions {
 	const context = useContext(AppActionsContext);
 	if (!context) {
@@ -334,8 +346,14 @@ export function AppProvider(props: AppProviderProps): React.JSX.Element {
 	const catalog = useMemo(() => deriveCatalog(state.catalogLoad), [state.catalogLoad]);
 	const options = state.preferences.options;
 	const greedierSortBySet = state.preferences.greedierSortBySet;
-	const generationResult = useMemo<GenerationResult | null>(() => selectGenerationResult(state), [state]);
-	const { baseCharacters, greedierCharacters } = useMemo(() => selectCharacterView(state), [state]);
+	const generationResult = useMemo<GenerationResult | null>(
+		() => selectGenerationResult(state),
+		[state.catalogLoad, state.preferences, state.selectedCharacterIds],
+	);
+	const { baseCharacters, greedierCharacters } = useMemo(
+		() => selectCharacterView(state),
+		[state.catalogLoad, state.preferences],
+	);
 
 	const setStatus = useCallback((message: string, tone: StatusTone = 'info') => {
 		dispatch({ type: 'set_status', message, tone });
@@ -479,7 +497,9 @@ export function AppProvider(props: AppProviderProps): React.JSX.Element {
 			<PreferencesContext.Provider value={state.preferences}>
 				<SelectedCharacterIdsContext.Provider value={state.selectedCharacterIds}>
 					<NotificationContext.Provider value={state.notification}>
-						<AppActionsContext.Provider value={actions}>{children}</AppActionsContext.Provider>
+						<GenerationResultContext.Provider value={generationResult}>
+							<AppActionsContext.Provider value={actions}>{children}</AppActionsContext.Provider>
+						</GenerationResultContext.Provider>
 					</NotificationContext.Provider>
 				</SelectedCharacterIdsContext.Provider>
 			</PreferencesContext.Provider>

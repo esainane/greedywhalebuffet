@@ -8,6 +8,7 @@ import {
 	selectCharacterView,
 	selectDisplayScriptName,
 	selectGenerationOptions,
+	selectGenerationProjection,
 	selectGenerationResult,
 	selectGreedierSortBySet,
 	selectIsLoading,
@@ -147,6 +148,24 @@ describe('selectors', () => {
 		const generationResult = selectGenerationResult(state);
 		expect(generationResult).not.toBeNull();
 		expect(selectDisplayScriptName(state)).toBe(generationResult?.scriptName);
+	});
+
+	it('derives diagnostics and labels from a precomputed generation result', () => {
+		const generationResult = {
+			script: [],
+			scriptName: 'Cached Script',
+			diagnostics: [{ characterId: 'choirboy', missingDependencyIds: ['king'] }],
+		};
+		const state = createSourceState({
+			catalogLoad: { kind: 'error', message: 'Data unavailable' },
+		});
+
+		expect(selectGenerationProjection(state, generationResult)).toEqual({
+			generationResult,
+			dependencyDiagnostics: generationResult.diagnostics,
+			unsatisfiedDependencyCharacterIds: new Set(['choirboy']),
+			displayScriptName: 'Cached Script',
+		});
 	});
 
 	it('uses fallback labels for stale and error states', () => {

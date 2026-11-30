@@ -1,31 +1,22 @@
 import { useMemo } from 'react';
 import {
 	useCatalogLoadState,
+	useGenerationResultState,
 	useNotificationState,
 	usePreferencesState,
 	useSelectedCharacterIdsState,
 } from './AppContext.js';
-import type { GenerationOptions, GenerationResult, SelectableCharacter } from '../../types.js';
+import type { GenerationOptions, SelectableCharacter } from '../../types.js';
 import type { Catalog } from '../../data/catalog.js';
 import type { AppSourceState, CatalogLoadState, StatusTone } from './AppContext.js';
 import type { Preferences } from '../../application/preferences.js';
 import {
 	selectCharacterView,
-	selectDependencyDiagnostics,
-	selectDisplayScriptName,
-	selectGenerationResult,
-	selectUnsatisfiedDependencyCharacterIds,
+	selectGenerationProjection,
 } from './state-selectors.js';
-import type { GenerationDiagnostic } from '../../types.js';
+import type { GenerationProjection } from './state-selectors.js';
 
 const EMPTY_SELECTED_CHARACTER_IDS = new Set<string>();
-
-type GenerationDerivedState = {
-	generationResult: GenerationResult | null;
-	dependencyDiagnostics: readonly GenerationDiagnostic[];
-	unsatisfiedDependencyCharacterIds: Set<string>;
-	displayScriptName: string;
-};
 
 type CharacterView = {
 	baseCharacters: SelectableCharacter[];
@@ -51,29 +42,16 @@ function buildState(
 	};
 }
 
-function deriveGenerationState(state: AppSourceState): GenerationDerivedState {
-	const generationResult = selectGenerationResult(state);
-	const dependencyDiagnostics = selectDependencyDiagnostics(state);
-	const unsatisfiedDependencyCharacterIds = selectUnsatisfiedDependencyCharacterIds(state);
-	const displayScriptName = generationResult?.scriptName ?? selectDisplayScriptName(state);
-
-	return {
-		generationResult,
-		dependencyDiagnostics,
-		unsatisfiedDependencyCharacterIds,
-		displayScriptName,
-	};
-}
-
-export function useGenerationDerivedState(): GenerationDerivedState {
+export function useGenerationDerivedState(): GenerationProjection {
 	const catalogLoad = useCatalogLoadState();
 	const preferences = usePreferencesState();
 	const selectedCharacterIds = useSelectedCharacterIdsState();
+	const generationResult = useGenerationResultState();
 
 	return useMemo(() => {
 		const state = buildState(catalogLoad, preferences, selectedCharacterIds);
-		return deriveGenerationState(state);
-	}, [catalogLoad, preferences, selectedCharacterIds]);
+		return selectGenerationProjection(state, generationResult);
+	}, [catalogLoad, generationResult, preferences, selectedCharacterIds]);
 }
 
 export function useCharacterView(): CharacterView {

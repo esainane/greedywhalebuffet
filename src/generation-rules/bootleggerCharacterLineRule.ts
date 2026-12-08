@@ -18,7 +18,7 @@ export const bootleggerCharacterLineRule: GenerationRule = {
 		const removedBaseNamesWithoutOmega = removedBaseNames.map(normalizeCharacterName);
 		const removedGreedierNamesWithoutOmega = removedGreedierNames.map(normalizeCharacterName);
 		const allRemovedLine = `${REMOVED_CHARACTERS_PREFIX}${[...removedBaseNamesWithoutOmega, ...removedGreedierNamesWithoutOmega].join(', ')}`;
-		const addedLine = `The following Greedier characters have been added: ${addedGreedierNames.join(', ')}`;
+		const addedLine = `The following Greedier characters have been added: ${addedGreedierNames.map(normalizeCharacterName).join(', ')}`;
 
 		const canMixed = removedBaseNames.length > 0
 			&& removedGreedierNames.length > 0

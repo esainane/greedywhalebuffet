@@ -335,9 +335,13 @@
       }
     },
     "damsel": {
-      "why": "quote",
+      "why": "qol",
       "changes": {
-        "flavor": "I'm a strong independent woman, who just happens to be a man. -Soril"
+        "flavor": "I'm a strong independent woman, who just happens to be a man. -Soril",
+        "reminders": [
+          "Guess Used",
+          "Poisoned"
+        ]
       }
     },
     "drunk": {

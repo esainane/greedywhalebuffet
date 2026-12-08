@@ -14,6 +14,10 @@
 - Summoner, Vigormortis: Now correctly inherits official properties.
 - Alchemist, Drunk, Hermit, Lunatic, Marionette, Scarlet Woman, Legion: Reminder tokens now match modern TPI capitalization.
 
+### Homebrew Jinxes
+
+- Partyhost/Lleech: Restore lost jinx.
+
 ## [v3.0.14] 2026-11-29
 
 ### Base Jinxes

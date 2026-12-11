@@ -1,3 +1,4 @@
+import { findOrExpandCharacter } from '../generation-workspace.js';
 import type { GenerationRule } from './types.js';
 
 export const alejoRulesRule: GenerationRule = {
@@ -7,11 +8,7 @@ export const alejoRulesRule: GenerationRule = {
 			return;
 		}
 
-		const snakeCharmer = workspace.generationContext.findOrExpandCharacter(
-			'snakecharmer',
-			workspace.entries,
-			workspace.catalog,
-		);
+		const snakeCharmer = findOrExpandCharacter('snakecharmer', workspace.entries, workspace.catalog);
 		if (snakeCharmer) {
 			snakeCharmer.firstNight = workspace.catalog.firstNightOrder('philosopher');
 		}

@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Greedy script overlay",
+  "description": "Overrides applied to the vendored official roles to materialize greedy.json. Null removes an optional field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "synthetic",
+    "overrides"
+  ],
+  "properties": {
+    "meta": {
+      "$ref": "./script-schema.json#/items/oneOf/2",
+      "properties": {
+        "name": {
+          "description": "{version} is replaced with the latest CHANGELOG.md version, with -pre appended if unreleased.",
+          "pattern": "\\{version\\}"
+        }
+      }
+    },
+    "synthetic": {
+      "type": "array",
+      "items": {
+        "$ref": "./script-schema.json#/items/oneOf/0",
+        "properties": {
+          "firstNight": { "type": "integer" },
+          "otherNight": { "type": "integer" }
+        }
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "why",
+          "changes"
+        ],
+        "properties": {
+          "why": {
+            "type": "string",
+            "oneOf": [
+              {
+                "const": "balance",
+                "description": "Power tuning for buffet scripts."
+              },
+              {
+                "const": "fun",
+                "description": "More interesting or interactive without significant power changes."
+              },
+              {
+                "const": "qol",
+                "description": "Quality-of-life improvements, like better night cards or reminders."
+              },
+              {
+                "const": "quote",
+                "description": "Community member quote."
+              },
+              {
+                "const": "clean",
+                "description": "Keep the sheet jinx-free unless jinxes are enabled."
+              }
+            ]
+          },
+          "changes": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "./script-schema.json#/items/oneOf/0/properties/name"
+              },
+              "image": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/image"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "team": {
+                "$ref": "./script-schema.json#/items/oneOf/0/properties/team"
+              },
+              "edition": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/edition"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ability": {
+                "$ref": "./script-schema.json#/items/oneOf/0/properties/ability"
+              },
+              "flavor": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/flavor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "firstNight": {
+                "description": "Integer, night-sheet ID (optionally followed by + or -), or null to remove.",
+                "oneOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/firstNight",
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+[+-]?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "firstNightReminder": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/firstNightReminder"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "otherNight": {
+                "description": "Integer, night-sheet ID (optionally followed by + or -), or null to remove.",
+                "oneOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/otherNight",
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+[+-]?$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "otherNightReminder": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/otherNightReminder"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reminders": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/reminders"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "remindersGlobal": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/remindersGlobal"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "setup": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/setup"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "jinxes": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/jinxes"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "special": {
+                "anyOf": [
+                  {
+                    "$ref": "./script-schema.json#/items/oneOf/0/properties/special"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

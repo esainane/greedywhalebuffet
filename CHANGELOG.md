@@ -1,5 +1,30 @@
 # Changelog
 
+## [v3.1.0] Unreleased
+
+### General
+
+- Major underlying changes to how the script is generated. Please report any issues you encounter!
+- Homebrew submissions can now name other characters to reference for night order.
+
+### Character Updates
+
+- Cannibal: Now uses modern TPI flavor text.
+- Philosopher: Causes a chosen in-play character to become drunk again. Simplified reconsideration text.
+- Damsel: Add Poisoned reminder token.
+- Sweetheart: Now learns privately, instead of being publicly announced.
+- Summoner, Vigormortis: Now correctly inherits official properties.
+- Alchemist, Drunk, Hermit, Lunatic, Marionette, Scarlet Woman, Legion: Reminder tokens now match modern TPI capitalization.
+
+### Base Jinxes
+
+- Princess/Leviathan: Tuned: A player the Princess nominates & executes on their first day registers as evil to the Leviathan.
+- Heretic/Atheist: Added: If the Storyteller is executed and no Atheist has their ability, the Heretic is poisoned.
+
+### Homebrew Jinxes
+
+- Partyhost/Lleech: Restore lost jinx.
+
 ## [v3.0.14] 2026-11-29
 
 ### Base Jinxes

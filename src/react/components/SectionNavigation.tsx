@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChangelogModal } from './ChangelogModal.js';
+import { restoreFocus } from '../shared/restoreFocus.js';
 
 type SectionItem = {
 	id: string;
@@ -181,11 +182,7 @@ export function SectionNavigation(props: SectionNavigationProps): React.JSX.Elem
 		return () => {
 			document.body.classList.remove('section-nav-open');
 			document.removeEventListener('keydown', onKeyDown);
-			if (triggerRef.current) {
-				triggerRef.current.focus();
-			} else if (previousFocus) {
-				previousFocus.focus();
-			}
+			restoreFocus([triggerRef], previousFocus);
 		};
 	}, [isMobileMenuOpen]);
 

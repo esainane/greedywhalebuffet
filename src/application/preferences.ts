@@ -3,6 +3,7 @@ import {
 	isGenerationOptionName,
 } from '../options.js';
 import type { GenerationOptions } from '../types.js';
+import legacyCharacterIds from './preferences-v4-id-mappings.json';
 
 export type Preferences = {
 	options: GenerationOptions;
@@ -18,6 +19,8 @@ type StoredPreferencesV4 = {
 	greedierSortBySet?: unknown;
 	greedierLoricDefaultsApplied?: unknown;
 };
+
+type StoredPreferencesV5 = Omit<StoredPreferencesV4, 'version'> & { version: 5 };
 
 type StoredPreferencesV3 = {
 	version: 3;
@@ -47,7 +50,7 @@ type StoredPreferencesV1 = {
 	greedierSortBySet?: unknown;
 };
 
-export const CURRENT_PREFERENCES_VERSION = 4;
+export const CURRENT_PREFERENCES_VERSION = 5;
 
 export function defaultPreferences(): Preferences {
 	return {
@@ -103,7 +106,8 @@ function normalizeStoredPreferences(
 		| StoredPreferencesV1
 		| StoredPreferencesV2
 		| StoredPreferencesV3
-		| StoredPreferencesV4,
+		| StoredPreferencesV4
+		| StoredPreferencesV5,
 ): Preferences {
 	return {
 		options: normalizeOptions(raw.options),
@@ -183,6 +187,16 @@ function migratePreferencesToV4(
 	return preferences;
 }
 
+function migratePreferencesToV5(preferences: Preferences): Preferences {
+	// This snapshot must remain fixed even when future export suffixes change.
+	const legacyIds: Readonly<Record<string, string>> = legacyCharacterIds;
+	return {
+		...preferences,
+		bannedCharacterIds: [...new Set(preferences.bannedCharacterIds.map((id) =>
+			Object.hasOwn(legacyIds, id) ? legacyIds[id] : id))],
+	};
+}
+
 export type ParsedPreferences = {
 	preferences: Preferences;
 	migrated: boolean;
@@ -223,15 +237,23 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 
 	if (version === CURRENT_PREFERENCES_VERSION) {
 		return {
-			preferences: normalizeStoredPreferences(parsedRecord as StoredPreferencesV4),
+			preferences: normalizeStoredPreferences(parsedRecord),
 			migrated: false,
+			parseError: false,
+		};
+	}
+
+	if (version === 4) {
+		return {
+			preferences: migratePreferencesToV5(normalizeStoredPreferences(parsedRecord)),
+			migrated: true,
 			parseError: false,
 		};
 	}
 
 	if (version === 3) {
 		return {
-			preferences: migratePreferencesToV4(parsedRecord as StoredPreferencesV3),
+			preferences: migratePreferencesToV5(migratePreferencesToV4(parsedRecord)),
 			migrated: true,
 			parseError: false,
 		};
@@ -239,9 +261,9 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 
 	if (version === 2) {
 		return {
-			preferences: migratePreferencesToV4(
-				migratePreferencesToV3(parsedRecord as StoredPreferencesV2),
-			),
+			preferences: migratePreferencesToV5(migratePreferencesToV4(
+				migratePreferencesToV3(parsedRecord),
+			)),
 			migrated: true,
 			parseError: false,
 		};
@@ -249,11 +271,11 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 
 	if (version === 1 || !hasVersion) {
 		return {
-			preferences: migratePreferencesToV4(
+			preferences: migratePreferencesToV5(migratePreferencesToV4(
 				migratePreferencesToV3(
-					migratePreferencesToV2(parsedRecord as StoredPreferencesLegacy | StoredPreferencesV1),
+					migratePreferencesToV2(parsedRecord),
 				),
-			),
+			)),
 			migrated: true,
 			parseError: false,
 		};

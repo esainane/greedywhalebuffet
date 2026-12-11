@@ -76,7 +76,7 @@ export function deriveGreedyDifferences(
 			continue;
 		}
 
-		const baseId = catalog.resolveBaseId(entry.id);
+		const baseId = entry.id;
 		const officialCatalogEntry = catalog.rolesById.get(baseId);
 		if (!officialCatalogEntry) {
 			continue;
@@ -145,7 +145,7 @@ function appendJinxDetails(
 				continue;
 			}
 
-			if (!includeNoDeathAtNightJinxes && isNoDeathAtNightJinxPair(sourceEntry.id, jinx.id, catalog)) {
+			if (!includeNoDeathAtNightJinxes && isNoDeathAtNightJinxPair(sourceEntry.id, jinx.id)) {
 				continue;
 			}
 
@@ -154,11 +154,9 @@ function appendJinxDetails(
 				continue;
 			}
 
-			const sourceBaseId = catalog.resolveBaseId(sourceCatalogEntry.id);
-			const targetBaseId = catalog.resolveBaseId(targetCatalogEntry.id);
 			const officialReason =
-				officialJinxLookup.get(`${sourceBaseId}::${targetBaseId}`) ??
-				officialJinxLookup.get(`${targetBaseId}::${sourceBaseId}`) ??
+				officialJinxLookup.get(`${sourceEntry.id}::${jinx.id}`) ??
+				officialJinxLookup.get(`${jinx.id}::${sourceEntry.id}`) ??
 				null;
 
 			details.push({

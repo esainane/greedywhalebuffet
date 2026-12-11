@@ -89,7 +89,7 @@ export type OptionConfig = {
 export const GENERATION_OPTION_NAMES = Object.keys(OPTION_DEFINITIONS) as readonly GenerationOptionName[];
 
 function optionDefinitionFor(name: GenerationOptionName): OptionDefinition<GenerationOptionName> {
-	return OPTION_DEFINITIONS[name] as OptionDefinition<GenerationOptionName>;
+	return OPTION_DEFINITIONS[name];
 }
 
 export const GENERATION_OPTIONS: readonly OptionConfig[] = GENERATION_OPTION_NAMES.map((name) => {

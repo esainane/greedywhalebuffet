@@ -248,6 +248,15 @@
     ]
   },
   {
+    "id": "partyhost",
+    "jinx": [
+      {
+        "id": "lleech",
+        "reason": "A Lleech hosted player registers as sober and healthy to the Party Host."
+      }
+    ]
+  },
+  {
     "id": "princess",
     "jinx": [
       {

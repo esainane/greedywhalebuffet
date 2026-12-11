@@ -38,16 +38,16 @@ describe('preferences service', () => {
 		expect(result.migrated).toBe(true);
 		expect(result.error).toBeNull();
 		expect(result.preferences.options.addGreedierHomebrew).toBe(true);
-		expect(result.preferences.bannedCharacterIds).toEqual(['po', 'reclusefun', 'goblinquote']);
+		expect(result.preferences.bannedCharacterIds).toEqual(['po', 'recluse', 'goblin']);
 		expect(result.preferences.greedierSortBySet).toBe(false);
 		expect(result.preferences.greedierLoricDefaultsApplied).toBe(false);
 
 		const saved = getSavedValues();
 		expect(saved).toHaveLength(1);
 		expect(JSON.parse(saved[0])).toMatchObject({
-			version: 4,
+			version: 5,
 			options: expect.any(Object),
-			bannedCharacterIds: ['po', 'reclusefun', 'goblinquote'],
+			bannedCharacterIds: ['po', 'recluse', 'goblin'],
 			greedierSortBySet: false,
 			greedierLoricDefaultsApplied: false,
 		});
@@ -79,32 +79,32 @@ describe('preferences service', () => {
 		expect(result.migrated).toBe(true);
 		expect(result.error).toBeNull();
 		expect(result.preferences.bannedCharacterIds).toEqual([
-			'alchemistclean',
-			'engineerbalance',
-			'reclusefun',
+			'alchemist',
+			'engineer',
+			'recluse',
 			'journalist',
 			'choosechars',
 			'choosecharsdummy',
 			'choosetravs',
-			'mayorbalance',
-			'vortoxclean',
-			'yaggababbleclean',
-			'snakecharmercustom',
+			'mayor',
+			'vortox',
+			'yaggababble',
+			'snakecharmer',
 		]);
 		expect(JSON.parse(getSavedValues()[0])).toMatchObject({
-			version: 4,
+			version: 5,
 			bannedCharacterIds: [
-				'alchemistclean',
-				'engineerbalance',
-				'reclusefun',
+				'alchemist',
+				'engineer',
+				'recluse',
 				'journalist',
 				'choosechars',
 				'choosecharsdummy',
 				'choosetravs',
-				'mayorbalance',
-				'vortoxclean',
-				'yaggababbleclean',
-				'snakecharmercustom',
+				'mayor',
+				'vortox',
+				'yaggababble',
+				'snakecharmer',
 			],
 			greedierLoricDefaultsApplied: false,
 		});
@@ -121,11 +121,11 @@ describe('preferences service', () => {
 		const result = loadPreferences(repository);
 
 		expect(result.migrated).toBe(true);
-		expect(result.preferences.bannedCharacterIds).toEqual(['loric_a', 'organgrinderqol']);
+		expect(result.preferences.bannedCharacterIds).toEqual(['loric_a', 'organgrinder']);
 		expect(result.preferences.greedierLoricDefaultsApplied).toBe(false);
 		expect(JSON.parse(getSavedValues()[0])).toMatchObject({
-			version: 4,
-			bannedCharacterIds: ['loric_a', 'organgrinderqol'],
+			version: 5,
+			bannedCharacterIds: ['loric_a', 'organgrinder'],
 			greedierLoricDefaultsApplied: false,
 		});
 	});
@@ -144,15 +144,15 @@ describe('preferences service', () => {
 		expect(result.migrated).toBe(true);
 		expect(result.error).toBeNull();
 		expect(result.preferences.bannedCharacterIds).toEqual([
-			'damselquote',
+			'damsel',
 			'po',
-			'goblinquote',
-			'organgrinderqol',
+			'goblin',
+			'organgrinder',
 		]);
 		expect(result.preferences.greedierLoricDefaultsApplied).toBe(true);
 		expect(JSON.parse(getSavedValues()[0])).toMatchObject({
-			version: 4,
-			bannedCharacterIds: ['damselquote', 'po', 'goblinquote', 'organgrinderqol'],
+			version: 5,
+			bannedCharacterIds: ['damsel', 'po', 'goblin', 'organgrinder'],
 			greedierLoricDefaultsApplied: true,
 		});
 	});
@@ -160,7 +160,7 @@ describe('preferences service', () => {
 	it('does not rename IDs already stored at the current version', () => {
 		const { repository, getSavedValues } = createInMemoryPreferencesRepository(
 			JSON.stringify({
-				version: 4,
+				version: 5,
 				bannedCharacterIds: ['damsel'],
 			}),
 		);
@@ -170,6 +170,16 @@ describe('preferences service', () => {
 		expect(result.migrated).toBe(false);
 		expect(result.preferences.bannedCharacterIds).toEqual(['damsel']);
 		expect(getSavedValues()).toHaveLength(0);
+	});
+
+	it('migrates v4 bans to base IDs without stripping unknown suffixes', () => {
+		const { repository, getSavedValues } = createInMemoryPreferencesRepository(JSON.stringify({
+			version: 4,
+			bannedCharacterIds: ['alchemistclean', 'alchemist', 'snakecharmercustom', 'damselquote', 'homebrewcustom'],
+		}));
+		const result = loadPreferences(repository);
+		expect(result.preferences.bannedCharacterIds).toEqual(['alchemist', 'snakecharmer', 'damsel', 'homebrewcustom']);
+		expect(JSON.parse(getSavedValues()[0]).version).toBe(5);
 	});
 
 	it('falls back to defaults and surfaces a parse error for malformed data', () => {

@@ -1,20 +1,18 @@
-import type { Catalog } from './data/catalog.js';
-
 export const COMMON_BANNED_CHARACTER_IDS: readonly string[] = [
-	'alchemistclean',
+	'alchemist',
 	'atheist',
 	'bountyhunter',
-	'cultleaderclean',
-	'philosopherbalance',
-	'poppygrowerclean',
+	'cultleader',
+	'philosopher',
+	'poppygrower',
 	'snakecharmer',
-	'hereticclean',
+	'heretic',
 	'goon',
-	'pithagbalance',
-	'wizardclean',
-	'legionclean',
-	'leviathanclean',
-	'riotclean',
+	'pithag',
+	'wizard',
+	'legion',
+	'leviathan',
+	'riot',
 	'zombuul',
 ] as const;
 
@@ -64,32 +62,21 @@ export type DependencyDiagnostic = {
 export function isNoDeathAtNightJinxPair(
 	sourceId: string,
 	targetId: string,
-	catalog: Catalog,
 ): boolean {
-	const source = catalog.resolveBaseId(sourceId);
-	const target = catalog.resolveBaseId(targetId);
-
 	return (
-		(noDeathAtNightDemonIdsSet.has(source) && noDeathAtNightRoleIdsSet.has(target)) ||
-		(noDeathAtNightRoleIdsSet.has(source) && noDeathAtNightDemonIdsSet.has(target))
+		(noDeathAtNightDemonIdsSet.has(sourceId) && noDeathAtNightRoleIdsSet.has(targetId)) ||
+		(noDeathAtNightRoleIdsSet.has(sourceId) && noDeathAtNightDemonIdsSet.has(targetId))
 	);
 }
 
 export function evaluateDependencyDiagnostics(
 	selectedCharacterIds: ReadonlySet<string>,
-	catalog: Catalog,
 ): DependencyDiagnostic[] {
-	const selectedBaseCharacterIds = new Set<string>();
-	for (const characterId of selectedCharacterIds) {
-		selectedBaseCharacterIds.add(catalog.resolveBaseId(characterId));
-	}
-
 	const diagnostics: DependencyDiagnostic[] = [];
 	for (const characterId of selectedCharacterIds) {
-		const baseCharacterId = catalog.resolveBaseId(characterId);
-		const requiredCharacterIds = CHARACTER_DEPENDENCY_REQUIREMENTS[baseCharacterId] ?? [];
+		const requiredCharacterIds = CHARACTER_DEPENDENCY_REQUIREMENTS[characterId] ?? [];
 		const missingDependencyIds = requiredCharacterIds.filter(
-			(requiredId) => !selectedBaseCharacterIds.has(requiredId),
+			(requiredId) => !selectedCharacterIds.has(requiredId),
 		);
 
 		if (missingDependencyIds.length > 0) {

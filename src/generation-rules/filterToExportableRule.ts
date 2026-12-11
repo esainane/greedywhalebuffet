@@ -1,5 +1,5 @@
 import { FILTERABLE_TEAMS, NON_SELECTABLE_BASE_SCRIPT_IDS } from '../constants.js';
-import type { CharacterEntry, ScriptEntry } from '../types.js';
+import type { ScriptEntry } from '../types.js';
 import type { ExclusionRecord, GenerationRule } from './types.js';
 
 function classifyEntry(
@@ -21,14 +21,13 @@ function classifyEntry(
 		};
 	}
 
-	const characterEntry = entry as CharacterEntry;
 	return {
-		id: characterEntry.id,
-		name: characterEntry.name || characterEntry.id,
-		alwaysInclude: characterEntry.id === 'choosechars',
-		filterable: !NON_SELECTABLE_BASE_SCRIPT_IDS.has(characterEntry.id)
-			&& !!characterEntry.team
-			&& FILTERABLE_TEAMS.has(characterEntry.team),
+		id: entry.id,
+		name: entry.name || entry.id,
+		alwaysInclude: entry.id === 'choosechars',
+		filterable: !NON_SELECTABLE_BASE_SCRIPT_IDS.has(entry.id)
+			&& !!entry.team
+			&& FILTERABLE_TEAMS.has(entry.team),
 	};
 }
 

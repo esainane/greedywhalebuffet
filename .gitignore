@@ -1,6 +1,7 @@
 .parcel-cache/
 dist/
 static/changelog.json
+static/greedy.json
 node_modules/
 *scratch*
 test-results/

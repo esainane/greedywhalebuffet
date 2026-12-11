@@ -1,4 +1,3 @@
-import type { Catalog } from './data/catalog.js';
 import {
 	CHARACTER_DEPENDENCY_REQUIREMENTS,
 	evaluateDependencyDiagnostics,
@@ -14,9 +13,8 @@ export const getDependencyDiagnostics = evaluateDependencyDiagnostics;
  */
 export function getUnsatisfiedDependencyCharacterIds(
 	selectedCharacterIds: ReadonlySet<string>,
-	catalog: Catalog,
 ): Set<string> {
 	return new Set(
-		evaluateDependencyDiagnostics(selectedCharacterIds, catalog).map((diagnostic) => diagnostic.characterId),
+		evaluateDependencyDiagnostics(selectedCharacterIds).map((diagnostic) => diagnostic.characterId),
 	);
 }

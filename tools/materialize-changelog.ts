@@ -4,24 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-
-export type ChangelogSection = {
-	title: string;
-	changes: string[];
-};
-
-export type ChangelogRelease = {
-	version: string;
-	status: 'released' | 'unreleased';
-	date?: string;
-	title?: string;
-	sections: ChangelogSection[];
-};
-
-export type Changelog = {
-	schemaVersion: 1;
-	releases: ChangelogRelease[];
-};
+import type { Changelog, ChangelogRelease, ChangelogSection } from '../src/changelog.js';
 
 type MutableRelease = ChangelogRelease & {
 	explicitSectionTitles: Set<string>;
@@ -271,8 +254,7 @@ export function parseChangelog(markdown: string): Changelog {
 	return { schemaVersion: 1, releases };
 }
 
-async function main(): Promise<void> {
-	const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export async function materializeChangelog(repositoryRoot: string): Promise<void> {
 	const changelogPath = path.join(repositoryRoot, 'CHANGELOG.md');
 	const outputDirectory = path.join(repositoryRoot, 'static');
 	const outputPath = path.join(outputDirectory, 'changelog.json');
@@ -284,7 +266,7 @@ async function main(): Promise<void> {
 
 const entryPoint = process.argv[1];
 if (entryPoint && path.resolve(entryPoint) === fileURLToPath(import.meta.url)) {
-	main().catch((error: unknown) => {
+	materializeChangelog(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')).catch((error: unknown) => {
 		console.error(error instanceof Error ? error.message : String(error));
 		process.exitCode = 1;
 	});

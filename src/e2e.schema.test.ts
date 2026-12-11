@@ -100,7 +100,7 @@ function chunkSelectionForSchema(
 describe('end-to-end schema validation', () => {
 	it('validates generated scripts against the vendored schema for every non-ban option combination', async () => {
 		const originalFetch = globalThis.fetch;
-		globalThis.fetch = createStaticFetch(staticRoot) as typeof fetch;
+		globalThis.fetch = createStaticFetch(staticRoot);
 
 		try {
 			const { catalog } = await loadLatestJson();
@@ -110,7 +110,7 @@ describe('end-to-end schema validation', () => {
 			const validateUpstream = ajv.compile(scriptSchema as AnySchemaObject);
 
 			const rolesById = new Map(
-				[...catalog.rolesById.values()].map((ce) => [ce.baseId, ce.entry.team] as const),
+				[...catalog.rolesById.values()].map((ce) => [ce.id, ce.entry.team] as const),
 			);
 			const greedyScript = catalog.baseScript;
 			const selectedCharacterIds = getUnbannedSelection([...greedyScript.entries], rolesById);

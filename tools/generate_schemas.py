@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
 
 import argparse
+import copy
 import json
 from pathlib import Path
 from typing import Any
 
 DEFAULT_SCRIPT_SCHEMA = Path("schemas/script-schema.json")
 DEFAULT_ROLES_SCHEMA = Path("schemas/roles-schema.json")
+DEFAULT_GREEDIER_SCHEMA = Path("schemas/greedier-schema.json")
 DEFAULT_JINX_SCHEMA = Path("schemas/jinx-schema.json")
+NIGHT_ORDER_REFERENCE = {
+    "type": "string",
+    "pattern": "^[a-z0-9]+[+-]?$",
+    "title": "Night-sheet ID reference",
+    "description": "Copies the referenced ID's slot. A trailing - or + keeps that slot if this character already sorts alphabetically before or after it, respectively, and moves one slot otherwise.",
+    "examples": ["kazali", "poisoner-", "dawn+"],
+}
 
 type Schema = dict[str, Any]
 
@@ -45,6 +54,26 @@ def build_roles_schema(script_schema: Schema) -> Schema:
         "title": "Blood on the Clocktower Extra Characters",
         "minItems": 1,
         "maxItems": script_schema.get("maxItems", 201),
+        "items": {"oneOf": [character_schema]},
+    }
+
+
+def build_greedier_schema(script_schema: Schema) -> Schema:
+    character_schema = copy.deepcopy(get_character_schema(script_schema))
+    properties = character_schema["properties"]
+    for night in ("firstNight", "otherNight"):
+        position = properties[night]
+        properties[night] = {
+            "title": position["title"],
+            "oneOf": [
+                {**position, "type": "integer"},
+                NIGHT_ORDER_REFERENCE,
+            ],
+        }
+    roles_schema = build_roles_schema(script_schema)
+    return {
+        **roles_schema,
+        "title": "Greedier Homebrew Characters",
         "items": {"oneOf": [character_schema]},
     }
 
@@ -113,6 +142,12 @@ def main() -> None:
         help="Path to output roles-schema.json",
     )
     parser.add_argument(
+        "--greedier-schema",
+        type=Path,
+        default=DEFAULT_GREEDIER_SCHEMA,
+        help="Path to output greedier-schema.json",
+    )
+    parser.add_argument(
         "--jinx-schema",
         type=Path,
         default=DEFAULT_JINX_SCHEMA,
@@ -125,6 +160,7 @@ def main() -> None:
     jinx_schema = build_jinx_schema(script_schema)
 
     dump_json(args.roles_schema, roles_schema)
+    dump_json(args.greedier_schema, build_greedier_schema(script_schema))
     dump_json(args.jinx_schema, jinx_schema)
 
 

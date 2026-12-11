@@ -20,7 +20,7 @@ const staticRoot = path.join(repoRoot, 'static');
 async function loadFixtureData(): Promise<Catalog> {
 	const { loadLatestJson } = await import('./data/loader.js');
 	const originalFetch = globalThis.fetch;
-	globalThis.fetch = createStaticFetch(staticRoot) as typeof fetch;
+	globalThis.fetch = createStaticFetch(staticRoot);
 
 	try {
 		return (await loadLatestJson()).catalog;
@@ -48,7 +48,11 @@ function getMetaEntry(data: ScriptFile): { name: string; bootlegger: string[] } 
 }
 
 function getRoleTeamByBaseId(catalog: Catalog): Map<string, string> {
-	return new Map([...catalog.rolesById.values()].map((ce) => [ce.baseId, ce.entry.team] as const));
+	return new Map([...catalog.rolesById.values()].map((ce) => [ce.id, ce.entry.team] as const));
+}
+
+function getBaseIdByExportId(catalog: Catalog): Map<string, string> {
+	return new Map([...catalog.rolesById.keys()].flatMap((id) => [[id, id], [catalog.exportIdFor(id) ?? id, id]] as const));
 }
 
 function getFilterableBaseSelectionFromGreedy(catalog: Catalog): string[] {
@@ -122,6 +126,44 @@ function getTeamRank(team: string | undefined): number {
 }
 
 describe('generation characterization fixtures', () => {
+	it('selects and deselects modified roles by base ID with or without Alejo rules', async () => {
+		const catalog = await loadFixtureData();
+		const selectableIds = new Set(catalog.baseSelectableCharacters().map((character) => character.id));
+		expect(selectableIds.has('alchemist')).toBe(true);
+		expect(selectableIds.has('alchemistclean')).toBe(false);
+		for (const alejoRules of [false, true]) {
+			const options = buildTestOptions({ alejoRules });
+			const selected = generate({ selectedCharacterIds: new Set(['alchemist', 'snakecharmer']), options }, catalog).script;
+			expect(hasCharacter(selected, 'alchemistclean')).toBe(true);
+			expect(hasCharacter(selected, alejoRules ? 'snakecharmercustom' : 'snakecharmer')).toBe(true);
+			const deselected = generate({ selectedCharacterIds: new Set(), options }, catalog).script;
+			expect(hasCharacter(deselected, 'alchemistclean')).toBe(false);
+			expect(hasCharacter(deselected, 'snakecharmer')).toBe(false);
+			expect(hasCharacter(deselected, 'snakecharmercustom')).toBe(false);
+		}
+	});
+
+	it('keeps Banshee and Pixie as official IDs across jinx and homebrew options', async () => {
+		const catalog = await loadFixtureData();
+		const ids = new Set([
+			...catalog.baseSelectableCharacters().map((character) => character.id),
+			...catalog.greedierById.keys(),
+		]);
+		for (const addGreedierHomebrew of [false, true]) {
+			for (const listOfficialJinxes of [false, true]) {
+				for (const listGreedyJinxes of [false, true]) {
+					for (const useNoDeathAtNightJinxes of [false, true]) {
+						const script = generate({ selectedCharacterIds: ids, options: buildTestOptions({
+							addGreedierHomebrew, listOfficialJinxes, listGreedyJinxes, useNoDeathAtNightJinxes,
+						}) }, catalog).script;
+						expect(script).toContain('banshee');
+						expect(script).toContain('pixie');
+					}
+				}
+			}
+		}
+	});
+
 	it('fixture: substantial base deselection records removals and excludes unselected filterable characters', async () => {
 		const catalog = await loadFixtureData();
 		const allFilterable = getFilterableBaseSelectionFromGreedy(catalog);
@@ -129,7 +171,7 @@ describe('generation characterization fixtures', () => {
 
 		const selectedList = allFilterable.slice(0, 8);
 		const selectedCharacterIds = new Set(selectedList);
-		const blocked = getUnsatisfiedDependencyCharacterIds(selectedCharacterIds, catalog);
+		const blocked = getUnsatisfiedDependencyCharacterIds(selectedCharacterIds);
 		const expectedExportableSelected = selectedList.filter((id) => !blocked.has(id));
 
 		const payload = generate(
@@ -137,7 +179,8 @@ describe('generation characterization fixtures', () => {
 			catalog,
 		).script;
 		const exportedFilterableIds = getFilterableIdsFromPayload(payload);
-		const exportedIdSet = new Set(exportedFilterableIds);
+		const baseIdByExportId = getBaseIdByExportId(catalog);
+		const exportedIdSet = new Set(exportedFilterableIds.map((id) => baseIdByExportId.get(id) ?? id));
 		const { bootlegger } = getMetaEntry(payload);
 
 		for (const selectedId of expectedExportableSelected) {
@@ -349,7 +392,7 @@ describe('generation characterization fixtures', () => {
 
 	it('fixture: no-death-at-night jinxes are excluded by default and included when explicitly enabled', async () => {
 		const catalog = await loadFixtureData();
-		const selectedCharacterIds = new Set(['leviathanclean']);
+		const selectedCharacterIds = new Set(['leviathan']);
 
 		const excludedPayload = generate(
 			{ selectedCharacterIds, options: buildTestOptions({ listOfficialJinxes: true, useNoDeathAtNightJinxes: false }) },
@@ -388,6 +431,7 @@ describe('generation characterization fixtures', () => {
 
 		const parsed = JSON.parse(first) as ScriptFile;
 		const teamByBaseId = getRoleTeamByBaseId(catalog);
+		const baseIdByExportId = getBaseIdByExportId(catalog);
 		const sourceWithJinxes = parsed.find(
 			(entry) =>
 				typeof entry === 'object' &&
@@ -399,8 +443,7 @@ describe('generation characterization fixtures', () => {
 		expect(sourceWithJinxes).toBeDefined();
 
 		const ranks = (sourceWithJinxes?.jinxes ?? []).map((jinx) => {
-			const baseId = catalog.resolveBaseId(jinx.id);
-			return getTeamRank(teamByBaseId.get(baseId));
+			return getTeamRank(teamByBaseId.get(baseIdByExportId.get(jinx.id) ?? jinx.id));
 		});
 
 		for (let i = 1; i < ranks.length; i++) {

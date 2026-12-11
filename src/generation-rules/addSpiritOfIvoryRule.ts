@@ -1,5 +1,7 @@
+import { hasScriptEntry } from '../model/script-document.js';
 import type { GenerationRule } from './types.js';
-import type { CharacterEntry } from '../types.js';
+
+const SPIRIT_OF_IVORY_ID = 'spiritofivory';
 
 export const addSpiritOfIvoryRule: GenerationRule = {
 	name: 'addSpiritOfIvory',
@@ -8,9 +10,8 @@ export const addSpiritOfIvoryRule: GenerationRule = {
 			return;
 		}
 
-		const spiritOfIvoryId = 'spiritofivory';
-		if (!workspace.entries.some((entry) => (typeof entry === 'string' ? entry : (entry as CharacterEntry).id) === spiritOfIvoryId)) {
-			workspace.entries.push(spiritOfIvoryId);
+		if (!hasScriptEntry(workspace.entries, SPIRIT_OF_IVORY_ID)) {
+			workspace.entries.push(SPIRIT_OF_IVORY_ID);
 		}
 	},
 };

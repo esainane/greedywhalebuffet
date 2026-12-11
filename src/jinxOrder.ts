@@ -1,4 +1,6 @@
 import type { CharacterEntry } from './types.js';
+import { getCoreTeamRank } from './constants.js';
+import { nightOrderCollator } from './night-order-reference.js';
 
 export type JinxSortCharacter = {
 	id: string;
@@ -12,21 +14,8 @@ type CanonicalJinxOrderEntry = {
 	originalOrder?: number;
 };
 
-const NAME_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base' });
-
 export function getTeamSortRank(team: string | undefined): number {
-	switch (team) {
-		case 'townsfolk':
-			return 0;
-		case 'outsider':
-			return 1;
-		case 'minion':
-			return 2;
-		case 'demon':
-			return 3;
-		default:
-			return Number.MAX_SAFE_INTEGER;
-	}
+	return getCoreTeamRank(team);
 }
 
 function getDisplayName(character: JinxSortCharacter): string {
@@ -34,7 +23,7 @@ function getDisplayName(character: JinxSortCharacter): string {
 }
 
 function compareDisplayNames(a: JinxSortCharacter, b: JinxSortCharacter): number {
-	return NAME_COLLATOR.compare(getDisplayName(a), getDisplayName(b));
+	return nightOrderCollator.compare(getDisplayName(a), getDisplayName(b));
 }
 
 export function compareCanonicalCharacterOrder(
@@ -51,7 +40,7 @@ export function compareCanonicalCharacterOrder(
 		return nameCompare;
 	}
 
-	return a.id.localeCompare(b.id);
+	return a.id.localeCompare(b.id, 'en');
 }
 
 export function compareCanonicalJinxOrder(

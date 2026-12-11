@@ -7,6 +7,35 @@ import type {
 import { buildTestOptions, createTestCatalog } from './test-helpers.js';
 
 describe('buildCopyPayload', () => {
+	it('fails explicitly when NDAN is enabled without an available prompt position', () => {
+		const catalog = createTestCatalog({
+			baseScript: [
+				{ id: '_meta', name: 'Test Script' },
+				{
+					id: 'leviathan',
+					name: 'Leviathan',
+					team: 'demon',
+					ability: 'Leviathan ability',
+				},
+			],
+			rolesData: [
+				{
+					id: 'leviathan',
+					name: 'Leviathan',
+					team: 'demon',
+					ability: 'Leviathan ability',
+				},
+			],
+			nightsheetFile: { firstNight: [], otherNight: [] },
+		});
+
+		expect(() => buildExportedScript(
+			new Set(['leviathan']),
+			buildTestOptions({ useNoDeathAtNightJinxes: true }),
+			catalog,
+		)).toThrow('No Death At Night jinxes require a night-order position for Riot or Leviathan.');
+	});
+
 	it('omits sourceSet from exported Greedier character entries', () => {
 		const catalog = createTestCatalog({
 			greedierCharactersData: [
@@ -42,7 +71,7 @@ describe('buildCopyPayload', () => {
 			greedyJson: [
 				{ id: '_meta', name: 'Test Script' },
 				{
-					id: 'leviathanclean',
+					id: 'leviathan',
 					name: 'Leviathan',
 					team: 'demon',
 					ability: 'Leviathan ability',
@@ -53,7 +82,7 @@ describe('buildCopyPayload', () => {
 					reminders: ['Day 1', 'Jinx Chosen'],
 				},
 				{
-					id: 'riotclean',
+					id: 'riot',
 					name: 'Riot',
 					team: 'demon',
 					ability: 'Riot ability',
@@ -63,9 +92,9 @@ describe('buildCopyPayload', () => {
 				},
 			],
 			greedierCharactersData: [],
-			greedyToBaseID: {
-				leviathanclean: 'leviathan',
-				riotclean: 'riot',
+			exportIds: {
+				leviathan: 'leviathanclean',
+				riot: 'riotclean',
 			},
 			rolesData: [
 				{
@@ -93,7 +122,7 @@ describe('buildCopyPayload', () => {
 		});
 
 		const payload = buildExportedScript(
-			new Set(['leviathanclean', 'riotclean']),
+			new Set(['leviathan', 'riot']),
 			buildTestOptions({ useNoDeathAtNightJinxes: false }),
 			catalog,
 		);

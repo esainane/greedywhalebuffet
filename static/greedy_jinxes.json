@@ -87,6 +87,10 @@
     "id": "heretic",
     "jinx": [
       {
+        "id": "atheist",
+        "reason": "If the Storyteller is executed and no Atheist has their ability, the Heretic is poisoned."
+      },
+      {
         "id": "baron",
         "reason": ""
       },
@@ -218,7 +222,7 @@
       },
       {
         "id": "leviathan",
-        "reason": "If the Princess nominated & executed a player on their 1st day and the Leviathan is in play, this doesn't register to the Leviathan & the Princess learns an alive player isn't the Leviathan tonight."
+        "reason": "A player the Princess nominates & executes on their 1st day registers as evil to the Leviathan."
       },
       {
         "id": "riot",

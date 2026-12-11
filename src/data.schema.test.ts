@@ -5,6 +5,8 @@ import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js';
 import type { AnySchemaObject } from 'ajv';
 import addFormats from 'ajv-formats';
 import { describe, it } from 'vitest';
+import { isChangelog } from './changelog.js';
+import { assertGreedyOverlay } from './data/greedy-overlay.js';
 import { parseDataSourcesManifest, type DataSourceKind } from './data/manifest.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -12,7 +14,7 @@ const repoRoot = path.resolve(here, '..');
 const staticRoot = path.join(repoRoot, 'static');
 
 const scriptSchemaPath = path.join(repoRoot, 'schemas', 'script-schema.json');
-const scriptExtraSchemaPath = path.join(repoRoot, 'schemas', 'roles-schema.json');
+const greedierSchemaPath = path.join(repoRoot, 'schemas', 'greedier-schema.json');
 const jinxSchemaPath = path.join(repoRoot, 'schemas', 'jinx-schema.json');
 const dataSourcesManifestPath = path.join(staticRoot, 'data_sources_manifest.json');
 
@@ -21,18 +23,12 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 function assertShapeValid(kind: DataSourceKind, data: unknown, label: string): void {
-	if (kind === 'mapping') {
-		if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-			throw new Error(`${label} failed mapping shape validation.`);
-		}
+	if (kind === 'overlay') {
+		assertGreedyOverlay(data, label);
+	}
 
-		for (const value of Object.values(data)) {
-			if (typeof value !== 'string') {
-				throw new Error(`${label} failed mapping shape validation.`);
-			}
-		}
-
-		return;
+	if (kind === 'changelog' && !isChangelog(data)) {
+		throw new Error(`${label} failed changelog shape validation.`);
 	}
 
 	if (kind === 'nightsheet') {
@@ -70,16 +66,16 @@ describe('data source schema validation', () => {
 		const ajv = new Ajv2020({ allErrors: true, strict: false });
 		addFormats(ajv);
 
-		const [scriptSchema, scriptExtraSchema, jinxSchema, manifestJson] = await Promise.all([
+		const [scriptSchema, greedierSchema, jinxSchema, manifestJson] = await Promise.all([
 			readJson(scriptSchemaPath),
-			readJson(scriptExtraSchemaPath),
+			readJson(greedierSchemaPath),
 			readJson(jinxSchemaPath),
 			readJson(dataSourcesManifestPath),
 		]);
 		const manifest = parseDataSourcesManifest(manifestJson);
 
 		const validateScript = ajv.compile(scriptSchema as AnySchemaObject);
-		const validateScriptExtra = ajv.compile(scriptExtraSchema as AnySchemaObject);
+		const validateGreedier = ajv.compile(greedierSchema as AnySchemaObject);
 		const validateJinx = ajv.compile(jinxSchema as AnySchemaObject);
 
 		const allSources = [...manifest.coreSources, ...manifest.greedierScripts];
@@ -92,12 +88,13 @@ describe('data source schema validation', () => {
 					assertValid(validateScript, payload, relativeFile, ajv);
 					break;
 				case 'roles':
-					assertValid(validateScriptExtra, payload, relativeFile, ajv);
+					assertValid(validateGreedier, payload, relativeFile, ajv);
 					break;
 				case 'jinx':
 					assertValid(validateJinx, payload, relativeFile, ajv);
 					break;
-				case 'mapping':
+				case 'overlay':
+				case 'changelog':
 				case 'nightsheet':
 					assertShapeValid(source.kind, payload, relativeFile);
 					break;

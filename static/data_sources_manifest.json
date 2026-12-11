@@ -1,9 +1,14 @@
 {
   "coreSources": [
     {
-      "name": "greedyScript",
-      "kind": "script",
-      "path": "./greedy.json"
+      "name": "greedyOverlay",
+      "kind": "overlay",
+      "path": "./greedy-overlay.json"
+    },
+    {
+      "name": "changelog",
+      "kind": "changelog",
+      "path": "./changelog.json"
     },
     {
       "name": "greedyJinxes",
@@ -14,11 +19,6 @@
       "name": "greedierJinxes",
       "kind": "jinx",
       "path": "./greedier_jinxes.json"
-    },
-    {
-      "name": "idMappings",
-      "kind": "mapping",
-      "path": "./id_mappings.json"
     },
     {
       "name": "rolesScript",

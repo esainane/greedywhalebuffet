@@ -8,7 +8,6 @@ import type {
 	CatalogCharacter,
 	JinxFile,
 	NightsheetFile,
-	MappingFile,
 } from '../types.js';
 import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
@@ -22,17 +21,26 @@ import {
 	type DataSourcesManifest,
 } from './manifest.js';
 import scriptSchema from '../../schemas/script-schema.json';
-import scriptExtraSchema from '../../schemas/roles-schema.json';
+import greedierSchema from '../../schemas/greedier-schema.json';
 import jinxSchema from '../../schemas/jinx-schema.json';
+import exceptionalCharacters from '../../static/exceptional-characters.json';
+import { isChangelog, scriptVersion } from '../changelog.js';
 import { parseScriptFile } from '../model/script-document.js';
-import { Catalog, OneToOneIdMap, NightOrderIndex } from './catalog.js';
+import { nightOrderReferenceNames, resolveNightOrderReference } from '../night-order-reference.js';
+import { Catalog, NightOrderIndex } from './catalog.js';
+import { assertGreedyOverlay, materializeGreedy } from './greedy-overlay.js';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 
 const validateScriptFile = ajv.compile<ScriptFile>(scriptSchema);
-const validateScriptExtraData = ajv.compile<ScriptFile>(scriptExtraSchema);
+const validateGreedierData = ajv.compile<ScriptFile>(greedierSchema);
 const validateJinxData = ajv.compile<JinxFile>(jinxSchema);
+
+type GreedierCharacterSource = Omit<CharacterEntry, 'firstNight' | 'otherNight'> & {
+	firstNight?: number | string;
+	otherNight?: number | string;
+};
 
 function assertSchemaValid(data: unknown, validate: ValidateFunction, sourceName: string): void {
 	if (validate(data)) {
@@ -45,29 +53,6 @@ function assertSchemaValid(data: unknown, validate: ValidateFunction, sourceName
 
 function isStringArray(value: unknown): value is string[] {
 	return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
-}
-
-function isMappingFile(value: unknown): value is MappingFile {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-		return false;
-	}
-
-	return Object.values(value).every((entry) => typeof entry === 'string');
-}
-
-function assertOneToOneMapping(mappingFile: Readonly<MappingFile>, sourceName: string): void {
-	const sourceByTarget = new Map<string, string>();
-
-	for (const [sourceId, targetId] of Object.entries(mappingFile)) {
-		const existingSourceId = sourceByTarget.get(targetId);
-		if (existingSourceId !== undefined) {
-			throw new Error(
-				`${sourceName} is not one-to-one: "${existingSourceId}" and "${sourceId}" both map to "${targetId}".`,
-			);
-		}
-
-		sourceByTarget.set(targetId, sourceId);
-	}
 }
 
 function isNightsheetFile(value: unknown): value is NightsheetFile {
@@ -118,6 +103,30 @@ function extractFilterableCharactersFromScriptFile(data: ScriptFile): CharacterE
 	}
 
 	return extracted;
+}
+
+/** Resolves night-order references in a Greedier character to integer positions. */
+export function resolveGreedierNightOrder(
+	character: GreedierCharacterSource,
+	nightsheet: Readonly<NightsheetFile>,
+	referenceNames: ReadonlyMap<string, string>,
+	sourceName: string,
+): CharacterEntry {
+	const { firstNight, otherNight, ...rest } = character;
+	const resolved: CharacterEntry = rest;
+	for (const [night, position] of [['firstNight', firstNight], ['otherNight', otherNight]] as const) {
+		if (position === undefined) continue;
+		resolved[night] = typeof position === 'number'
+			? position
+			: resolveNightOrderReference(
+				position,
+				nightsheet[night],
+				character.name,
+				referenceNames,
+				`${sourceName}: ${character.id}.${night}`,
+			);
+	}
+	return resolved;
 }
 
 async function fetchJsonSource(path: string, signal?: AbortSignal): Promise<unknown> {
@@ -173,23 +182,23 @@ export async function loadLatestJson(options: {
 	];
 	const parsedByPath = await fetchJsonSourcesInParallel(allSourcePaths, options.signal, loadJsonSource);
 
-	const greedyPath = getCoreSourceByName(manifest, 'greedyScript').path;
+	const overlayPath = getCoreSourceByName(manifest, 'greedyOverlay').path;
+	const changelogPath = getCoreSourceByName(manifest, 'changelog').path;
 	const greedyJinxPath = getCoreSourceByName(manifest, 'greedyJinxes').path;
 	const greedierJinxPath = getCoreSourceByName(manifest, 'greedierJinxes').path;
-	const mappingPath = getCoreSourceByName(manifest, 'idMappings').path;
 	const rolesPath = getCoreSourceByName(manifest, 'rolesScript').path;
 	const nightsheetPath = getCoreSourceByName(manifest, 'nightsheet').path;
 	const jinxPath = getCoreSourceByName(manifest, 'officialJinxes').path;
 
-	const greedyParsed = parsedByPath.get(greedyPath);
+	const overlayParsed = parsedByPath.get(overlayPath);
+	const changelogParsed = parsedByPath.get(changelogPath);
 	const greedyJinxParsed = parsedByPath.get(greedyJinxPath);
 	const greedierJinxParsed = parsedByPath.get(greedierJinxPath);
-	const mappingFileParsed = parsedByPath.get(mappingPath);
 	const rolesParsed = parsedByPath.get(rolesPath);
 	const nightsheetParsed = parsedByPath.get(nightsheetPath);
 	const jinxParsed = parsedByPath.get(jinxPath);
 
-	assertSchemaValid(greedyParsed, validateScriptFile, greedyPath);
+	assertGreedyOverlay(overlayParsed, overlayPath);
 	assertSchemaValid(greedyJinxParsed, validateJinxData, greedyJinxPath);
 	assertSchemaValid(greedierJinxParsed, validateJinxData, greedierJinxPath);
 	assertSchemaValid(rolesParsed, validateScriptFile, rolesPath);
@@ -197,16 +206,12 @@ export async function loadLatestJson(options: {
 
 	for (const source of manifest.greedierScripts) {
 		const parsed = parsedByPath.get(source.path);
-		assertSchemaValid(parsed, validateScriptExtraData, source.path);
+		assertSchemaValid(parsed, validateGreedierData, source.path);
 	}
 
-	const greedyDocument = parseScriptFile(greedyParsed as ScriptFile, greedyPath);
-
-	if (!isMappingFile(mappingFileParsed)) {
-		throw new Error(`${mappingPath} has an unexpected shape.`);
+	if (!isChangelog(changelogParsed)) {
+		throw new Error(`${changelogPath} has an unexpected shape.`);
 	}
-
-	assertOneToOneMapping(mappingFileParsed, mappingPath);
 
 	if (!isNightsheetFile(nightsheetParsed)) {
 		throw new Error(`${nightsheetPath} has an unexpected shape.`);
@@ -215,8 +220,22 @@ export async function loadLatestJson(options: {
 	if (!isCharacterEntryArray(rolesParsed)) {
 		throw new Error(`${rolesPath} must be an array of character objects.`);
 	}
+
+	const { script: greedyScript, exportIds } = materializeGreedy(
+		overlayParsed,
+		rolesParsed,
+		nightsheetParsed,
+		exceptionalCharacters,
+		scriptVersion(changelogParsed),
+	);
+	const greedyDocument = parseScriptFile(greedyScript, overlayPath);
 	const importedBaseRoles = rolesParsed.filter(
 		(entry) => entry.team !== 'loric' && entry.team !== 'traveller',
+	);
+	// Greedier references sort against the names exported in the Greedy script.
+	const nightOrderNames = nightOrderReferenceNames(
+		rolesParsed,
+		greedyScript.filter(isCharacterEntry),
 	);
 
 	const greedierCharactersById = new Map<string, CatalogCharacter>();
@@ -229,7 +248,8 @@ export async function loadLatestJson(options: {
 
 		const scriptEntries = greedierData as ScriptFile;
 		const sourceSet = source.sourceSet;
-		for (const character of extractFilterableCharactersFromScriptFile(scriptEntries)) {
+		for (const extracted of extractFilterableCharactersFromScriptFile(scriptEntries)) {
+			const character = resolveGreedierNightOrder(extracted, nightsheetParsed, nightOrderNames, source.path);
 			const existingSourcePath = greedierCharacterSourceById.get(character.id);
 			if (existingSourcePath) {
 				throw new Error(
@@ -253,7 +273,7 @@ export async function loadLatestJson(options: {
 		baseScript: greedyDocument,
 		roles: importedBaseRoles,
 		greedierCharacters: greedierCharactersData,
-		idMappings: OneToOneIdMap.fromRecord(mappingFileParsed, mappingPath),
+		exportIds,
 		nightOrder: new NightOrderIndex(nightsheetParsed),
 		officialJinxes: jinxParsed as JinxFile,
 		greedyJinxes: greedyJinxParsed as JinxFile,

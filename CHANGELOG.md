@@ -17,6 +17,7 @@
 ### Base Jinxes
 
 - Princess/Leviathan: Tuned: A player the Princess nominates & executes on their first day registers as evil to the Leviathan.
+- Heretic/Atheist: Added: If the Storyteller is executed and no Atheist has their ability, the Heretic is poisoned.
 
 ### Homebrew Jinxes
 

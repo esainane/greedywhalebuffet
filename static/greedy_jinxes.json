@@ -87,6 +87,10 @@
     "id": "heretic",
     "jinx": [
       {
+        "id": "atheist",
+        "reason": "If the Storyteller is executed and no Atheist has their ability, the Heretic is poisoned."
+      },
+      {
         "id": "baron",
         "reason": ""
       },

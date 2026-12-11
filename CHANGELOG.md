@@ -14,6 +14,10 @@
 - Summoner, Vigormortis: Now correctly inherits official properties.
 - Alchemist, Drunk, Hermit, Lunatic, Marionette, Scarlet Woman, Legion: Reminder tokens now match modern TPI capitalization.
 
+### Base Jinxes
+
+- Princess/Leviathan: Tuned: A player the Princess nominates & executes on their first day registers as evil to the Leviathan.
+
 ### Homebrew Jinxes
 
 - Partyhost/Lleech: Restore lost jinx.

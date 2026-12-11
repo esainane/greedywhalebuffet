@@ -488,9 +488,9 @@
     "sweetheart": {
       "why": "fun",
       "changes": {
-        "ability": "When you die, 1 player is drunk from now on. When dead, you may guess which (once). If correct, all players learn you are the Sweetheart tonight.",
+        "ability": "When you die, 1 player is drunk from now on. When dead, you may guess which (once). If correct, learn privately tonight.",
         "flavor": "My heart will go on! *Penny whistle solo*. -Miss Chief",
-        "otherNightReminder": "If the Sweetheart died, a player became drunk immediately. If you haven't done this yet, do so now. :reminder: If the Sweetheart made a correct guess when dead, wake each player. Show them *THIS PLAYER IS* info token & the Sweetheart token.",
+        "otherNightReminder": "If the Sweetheart died, a player became drunk immediately. If you haven't done this yet, do so now. :reminder: If the Sweetheart made a correct guess when dead, wake them, and nod.",
         "reminders": [
           "Drunk",
           "Guess Used"

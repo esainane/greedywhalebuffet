@@ -11,6 +11,7 @@
 
 - Cannibal: Now uses modern TPI flavor text.
 - Damsel: Add Poisoned reminder token.
+- Sweetheart: Now learns privately, instead of being publicly announced.
 - Summoner, Vigormortis: Now correctly inherits official properties.
 - Alchemist, Drunk, Hermit, Lunatic, Marionette, Scarlet Woman, Legion: Reminder tokens now match modern TPI capitalization.
 

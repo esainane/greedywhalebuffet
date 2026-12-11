@@ -261,7 +261,7 @@
     "philosopher": {
       "why": "balance",
       "changes": {
-        "ability": "Once per game, at night, choose a good character: gain that ability. You may be told to reconsider. If this happens 3 times, become drunk.",
+        "ability": "Once per game, at night, choose a good character: gain that ability. If this character is in play, they are drunk. If told to reconsider 3 times, become drunk.",
         "flavor": "If one thing in life is real, it's beer. In pursuit of others achievements, we lose sight of our own desires. -Kianu",
         "firstNightReminder": "The Philosopher might choose a character. Tell them to reconsider if the ability isn't helpful to their team, or ruins the game's balance. If this happens a third time, drunk them. If necessary, swap their character token. :reminder:",
         "otherNightReminder": "The Philosopher might choose a character. Tell them to reconsider if the ability isn't helpful to their team, or ruins the game's balance. If this happens a third time, drunk them. If necessary, swap their character token. :reminder:",

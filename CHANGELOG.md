@@ -10,6 +10,7 @@
 ### Character Updates
 
 - Cannibal: Now uses modern TPI flavor text.
+- Philosopher: Causes a chosen in-play character to become drunk again. Simplified reconsideration text.
 - Damsel: Add Poisoned reminder token.
 - Sweetheart: Now learns privately, instead of being publicly announced.
 - Summoner, Vigormortis: Now correctly inherits official properties.

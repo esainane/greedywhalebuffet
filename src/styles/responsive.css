@@ -30,10 +30,6 @@
 		margin-bottom: 0.35rem;
 	}
 
-	.toggle {
-		padding: 0.9rem;
-	}
-
 	.controls-content {
 		grid-template-columns: minmax(0, 1fr);
 	}

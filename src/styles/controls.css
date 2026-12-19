@@ -25,7 +25,7 @@
 
 .copy-form {
 	display: grid;
-	gap: 1rem;
+	gap: 0.5rem;
 }
 
 .toggle {
@@ -33,10 +33,12 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	padding: 1rem;
-	border-radius: 18px;
-	background: var(--surface);
-	border: 1px solid var(--surface-border);
+	padding: 0.6rem 0 0.6rem 0.9rem;
+	border-left: 3px solid var(--gold-muted);
+}
+
+.toggle:has(input:checked) {
+	border-left-color: var(--accent-light);
 }
 
 .toggle.is-disabled {

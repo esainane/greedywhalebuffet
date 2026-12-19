@@ -43,20 +43,20 @@
 
 .character-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-	gap: 0.75rem;
+	grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+	gap: 0.35rem;
 }
 
 .quick-remove-list {
-	grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
 }
 
 .character-item {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	padding: 0.75rem;
-	border-radius: 14px;
+	padding: 0.45rem 0.35rem;
+	border-radius: 4px;
 	background: var(--surface);
 	border: 2px solid var(--surface-border);
 	cursor: pointer;
@@ -109,8 +109,8 @@
 .character-icon {
 	width: 48px;
 	height: 48px;
-	margin-bottom: 0.5rem;
-	border-radius: 8px;
+	margin-bottom: 0.3rem;
+	border-radius: 0;
 	object-fit: cover;
 	background: var(--bg-strong);
 }

@@ -79,6 +79,7 @@ export function GreedyJinxesDetail(props: GreedyJinxesDetailProps): React.JSX.El
 					return (
 						<ReferenceCard
 							key={`${item.source.id}-${item.target.id}-${index}`}
+							statusClassName={status.labelClassName}
 							header={
 								<div className="reference-pair">
 									<CharacterHeader character={item.source} />

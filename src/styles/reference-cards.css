@@ -16,7 +16,7 @@
 .reference-card {
 	padding: 0.8rem;
 	background: var(--surface-strong);
-	border-left: 4px solid var(--surface-border);
+	border-left: 4px solid var(--entry-accent, var(--surface-border));
 	display: grid;
 	gap: 0.75rem;
 }
@@ -65,24 +65,49 @@
 	letter-spacing: 0.06em;
 }
 
+.reference-card[data-team='townsfolk'],
 .team-townsfolk {
-	color: var(--team-townsfolk);
+	--entry-accent: var(--team-townsfolk);
+}
+
+.team-townsfolk {
+	color: var(--entry-accent);
+}
+
+.reference-card[data-team='outsider'],
+.team-outsider {
+	--entry-accent: var(--team-outsider);
 }
 
 .team-outsider {
-	color: var(--team-outsider);
+	color: var(--entry-accent);
+}
+
+.reference-card[data-team='minion'],
+.team-minion {
+	--entry-accent: var(--team-minion);
 }
 
 .team-minion {
-	color: var(--team-minion);
+	color: var(--entry-accent);
+}
+
+.reference-card[data-team='demon'],
+.team-demon {
+	--entry-accent: var(--team-demon);
 }
 
 .team-demon {
-	color: var(--team-demon);
+	color: var(--entry-accent);
+}
+
+.reference-card[data-team='traveller'],
+.team-traveller {
+	--entry-accent: var(--team-traveller);
 }
 
 .team-traveller {
-	color: var(--team-traveller);
+	color: var(--entry-accent);
 	background-image: linear-gradient(
 		to right,
 		var(--team-traveller-start),
@@ -93,12 +118,22 @@
 	-webkit-text-fill-color: transparent;
 }
 
+.reference-card[data-team='fabled'],
 .team-fabled {
-	color: var(--team-fabled);
+	--entry-accent: var(--team-fabled);
+}
+
+.team-fabled {
+	color: var(--entry-accent);
+}
+
+.reference-card[data-team='loric'],
+.team-loric {
+	--entry-accent: var(--team-loric);
 }
 
 .team-loric {
-	color: var(--team-loric);
+	color: var(--entry-accent);
 }
 
 .reference-pair {
@@ -146,20 +181,24 @@
 	color: var(--muted);
 }
 
-.reference-field-label.jinx-status-new {
-	color: var(--success);
+.reference-card.jinx-status-new {
+	--entry-accent: var(--success);
 }
 
-.reference-field-label.jinx-status-changed {
-	color: var(--warning);
+.reference-card.jinx-status-changed {
+	--entry-accent: var(--warning);
 }
 
-.reference-field-label.jinx-status-removed {
-	color: var(--danger);
+.reference-card.jinx-status-removed {
+	--entry-accent: var(--danger);
 }
 
-.reference-field-label.jinx-status-greedier-homebrew {
-	color: var(--homebrew-purple);
+.reference-card.jinx-status-greedier-homebrew {
+	--entry-accent: var(--homebrew-purple);
+}
+
+.reference-field-label[class*="jinx-status-"] {
+	color: var(--entry-accent);
 }
 
 .reference-field p {

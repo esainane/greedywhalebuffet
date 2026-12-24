@@ -22,6 +22,8 @@ type StoredPreferencesV4 = {
 
 type StoredPreferencesV5 = Omit<StoredPreferencesV4, 'version'> & { version: 5 };
 
+type StoredPreferencesV6 = Omit<StoredPreferencesV5, 'version'> & { version: 6 };
+
 type StoredPreferencesV3 = {
 	version: 3;
 	options?: unknown;
@@ -50,7 +52,7 @@ type StoredPreferencesV1 = {
 	greedierSortBySet?: unknown;
 };
 
-export const CURRENT_PREFERENCES_VERSION = 5;
+export const CURRENT_PREFERENCES_VERSION = 6;
 
 export function defaultPreferences(): Preferences {
 	return {
@@ -107,7 +109,8 @@ function normalizeStoredPreferences(
 		| StoredPreferencesV2
 		| StoredPreferencesV3
 		| StoredPreferencesV4
-		| StoredPreferencesV5,
+		| StoredPreferencesV5
+		| StoredPreferencesV6,
 ): Preferences {
 	return {
 		options: normalizeOptions(raw.options),
@@ -197,6 +200,28 @@ function migratePreferencesToV5(preferences: Preferences): Preferences {
 	};
 }
 
+const V6_INVERTED_OPTION_RENAMES = new Map<string, string>([
+	['addSpiritOfIvory', 'allowMultipleExtraEvil'],
+	['noDemonBluffs', 'giveDemonBluffs'],
+]);
+
+/**
+ * Rename the options whose meaning was reversed in v6, inverting their stored values.
+ * This must run on the raw options, as normalization drops names which are no longer defined.
+ */
+function migrateRawOptionsToV6(rawOptions: unknown): unknown {
+	if (!rawOptions || typeof rawOptions !== 'object') {
+		return rawOptions;
+	}
+
+	return Object.fromEntries(Object.entries(rawOptions).map(([name, value]: [string, unknown]) => {
+		const invertedName = V6_INVERTED_OPTION_RENAMES.get(name);
+		return invertedName !== undefined && typeof value === 'boolean'
+			? [invertedName, !value]
+			: [name, value];
+	}));
+}
+
 export type ParsedPreferences = {
 	preferences: Preferences;
 	migrated: boolean;
@@ -243,9 +268,22 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 		};
 	}
 
+	const olderRecord = {
+		...parsedRecord,
+		options: migrateRawOptionsToV6(parsedRecord.options),
+	};
+
+	if (version === 5) {
+		return {
+			preferences: normalizeStoredPreferences(olderRecord),
+			migrated: true,
+			parseError: false,
+		};
+	}
+
 	if (version === 4) {
 		return {
-			preferences: migratePreferencesToV5(normalizeStoredPreferences(parsedRecord)),
+			preferences: migratePreferencesToV5(normalizeStoredPreferences(olderRecord)),
 			migrated: true,
 			parseError: false,
 		};
@@ -253,7 +291,7 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 
 	if (version === 3) {
 		return {
-			preferences: migratePreferencesToV5(migratePreferencesToV4(parsedRecord)),
+			preferences: migratePreferencesToV5(migratePreferencesToV4(olderRecord)),
 			migrated: true,
 			parseError: false,
 		};
@@ -262,7 +300,7 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 	if (version === 2) {
 		return {
 			preferences: migratePreferencesToV5(migratePreferencesToV4(
-				migratePreferencesToV3(parsedRecord),
+				migratePreferencesToV3(olderRecord),
 			)),
 			migrated: true,
 			parseError: false,
@@ -273,7 +311,7 @@ export function parseStoredPreferences(serialized: string | null): ParsedPrefere
 		return {
 			preferences: migratePreferencesToV5(migratePreferencesToV4(
 				migratePreferencesToV3(
-					migratePreferencesToV2(parsedRecord),
+					migratePreferencesToV2(olderRecord),
 				),
 			)),
 			migrated: true,

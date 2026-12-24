@@ -239,10 +239,10 @@ export function CharactersPanel(): React.JSX.Element {
 							type="button"
 							className="secondary"
 							onClick={() => {
-								setGreedierSelection(() => true);
+								setGreedierSelection(() => false);
 							}}
 						>
-							Include all
+							Include none
 						</button>
 						<button
 							type="button"
@@ -258,10 +258,10 @@ export function CharactersPanel(): React.JSX.Element {
 							type="button"
 							className="secondary"
 							onClick={() => {
-								setGreedierSelection(() => false);
+								setGreedierSelection(() => true);
 							}}
 						>
-							Include none
+							Include all
 						</button>
 						<div className="inline-switch-control">
 							<span id="greedier-sort-by-set-characters-label" className="inline-switch-label">Sort by set</span>

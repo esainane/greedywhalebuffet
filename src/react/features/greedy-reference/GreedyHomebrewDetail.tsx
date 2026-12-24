@@ -47,6 +47,7 @@ export function GreedyHomebrewDetail(props: GreedyHomebrewDetailProps): React.JS
 					return (
 						<ReferenceCard
 							key={item.character.id}
+							team={item.character.team}
 							header={<CharacterHeader character={item.character} />}
 						>
 							<ReferenceField label="Ability">

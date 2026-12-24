@@ -57,6 +57,7 @@ export function GreedyDifferencesDetail(props: GreedyDifferencesDetailProps): Re
 					return (
 						<ReferenceCard
 							key={item.character.id}
+							team={item.character.team}
 							header={<CharacterHeader character={item.character} />}
 						>
 							<ReferenceField label="Ability">

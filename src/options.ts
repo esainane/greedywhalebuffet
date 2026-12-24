@@ -20,57 +20,58 @@ function defineOptionDefinitions<T extends Record<string, OptionDefinition<Extra
 export const OPTION_DEFINITIONS = defineOptionDefinitions({
 	permitDuplicateCharacters: {
 		id: 'add-duplicate-characters-line',
-		label: 'Permit duplicate characters',
+		label: 'Duplicate characters',
 		defaultValue: false,
-		helpText: 'Duplicate characters might be added during setup, even without setup abilities.',
+		helpText: 'Duplicate characters might be added, even without setup abilities.',
 	},
-	addSpiritOfIvory: {
-		id: 'add-spirit-of-ivory',
-		label: 'Add Spirit of Ivory',
-		defaultValue: true,
+	allowMultipleExtraEvil: {
+		id: 'allow-multiple-extra-evil',
+		label: 'Multiple extra Evil',
+		defaultValue: false,
 		helpText:
-			"Adds the Spirit of Ivory NPC. This prevents there being any more than one Evil over the base Evil count in the game.",
+			'Lets the Evil team exceed its base size by more than one player. When off, Spirit of Ivory is added.',
 	},
-	noDemonBluffs: {
-		id: 'no-demon-bluffs',
-		label: 'The Demon receives no bluffs',
-		defaultValue: true,
-		helpText: "The Demon receives no bluffs. The ST can still ask evil players for mechanical bluffs, and offer feedback if it's unlikely to work.",
+	giveDemonBluffs: {
+		id: 'give-demon-bluffs',
+		label: 'Demon bluffs',
+		defaultValue: false,
+		helpText:
+			'The Demon receives bluffs as normal. When off, the Storyteller can still ask evil players for mechanical bluffs and warn if those bluffs are unlikely to work.',
 	},
 	alejoRules: {
 		id: 'alejo-rules',
 		label: 'Alejo rules',
 		defaultValue: true,
 		helpText:
-			'Run Alejo ordering for the first night: Snake Charmer acts before Minion and Demon information.',
+			'On the first night, Snake Charmer acts before Minion and Demon information.',
 	},
 	listOfficialJinxes: {
 		id: 'list-official-jinxes',
-		label: 'List official jinxes',
+		label: 'List base jinxes',
 		defaultValue: true,
 		helpText:
-			'Adds all vanilla Blood on the Clocktower official jinxes to the generated script sheet.',
+			'Lists all vanilla Blood on the Clocktower jinxes on the script.',
 	},
 	listGreedyJinxes: {
 		id: 'list-greedy-jinxes',
 		label: 'List Greedy jinxes',
 		defaultValue: true,
 		helpText:
-			'Adds all Greedy Whalebuffet-specific jinxes to the generated script sheet.',
+			'Lists all Greedy-specific jinxes on the script.',
 	},
 	useNoDeathAtNightJinxes: {
 		id: 'use-no-death-at-night-jinxes',
-		label: 'Use No Death At Night jinxes',
+		label: 'No Death At Night jinxes',
 		defaultValue: false,
 		helpText:
 			'Leviathan, Riot, and the homebrew Armageddon are all Demons which do not cause regular deaths until their deadline, and have jinxes with roles which would otherwise have no interaction (Banshee, Exorcist, Farmer, Grandmother, Innkeeper, Monk, Ravenkeeper, Sage, Soldier, and the homebrew Journalist and Pathologist): Each night*, the Demon chooses a different living player they believe is Good, which may trigger demonbanes, and if the Demon nominates and executes protected or vulnerable players, a team wins. Enabling sets a night order position for the Demons to prompt for a Jinx choice. This makes more role combinations meaningful, but adds significant clutter to the jinx list, as a jinx is added for the full cartesian product of combinations. Disabling removes the rarely used jinxes, Greedy or official, from any on-script listing.',
 	},
 	addGreedierHomebrew: {
 		id: 'add-greedier-homebrew',
-		label: 'Add Greedier homebrew',
+		label: 'Greedier homebrew',
 		defaultValue: false,
 		helpText:
-			'Adds all characters from the Greedier homebrew competitions to the character pool.',
+			'Adds Greedier homebrew competition characters.',
 	},
 });
 

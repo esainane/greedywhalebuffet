@@ -76,48 +76,42 @@ export function ControlsPanel(): React.JSX.Element {
 				Generate a Greedy Whalebuffet script for Blood on the Clocktower. Paste as a custom script in the <a href="https://botc.app/" target="_blank" rel="noopener noreferrer">official BotC app</a>.
 			</p>
 			<div className="controls-content">
-				<section className="status-copy-panel">
-					<form id="copy-form" className="copy-form" onSubmit={onSubmit}>
-						<div className="actions">
-							<button
-								id="copy-button"
-								type="submit"
-								disabled={loading}
-								aria-describedby={charactersToRemove > 0 ? 'script-size-warning' : undefined}
-							>
-								{charactersToRemove > 0 ? (
-									<svg
-										className="copy-warning-icon"
-										viewBox="0 0 24 24"
-										aria-hidden="true"
-									>
-										<path d="M12 3 2.5 20h19L12 3Z" />
-										<path d="M12 9v5M12 17.5v.5" />
-									</svg>
-								) : null}
-								Copy script to clipboard
-							</button>
-							<button
-								id="reload-button"
-								type="button"
-								className="secondary"
-								disabled={loading}
-								onClick={onReload}
-							>
-								Reload
-							</button>
-							<button
-								id="reset-button"
-								type="button"
-								className="danger"
-								disabled={loading}
-								onClick={onReset}
-							>
-								Reset
-							</button>
-						</div>
-					</form>
+				<section className="panel options-panel">
+					<p className="eyebrow">Options</p>
+					<form className="copy-form">
+						{GENERATION_OPTIONS.map((option) => {
+							const checked = options[option.name];
+							const isEnabled = optionIsEnabled(option.name, options);
+							const optionLabelId = `${option.id}-label`;
 
+							return (
+								<div
+									key={option.id}
+									className={`toggle ${isEnabled ? '' : 'is-disabled'}`}
+									data-dependencies={option.dependsOn?.join(',')}
+								>
+									<div className="toggle-main">
+										<span id={optionLabelId} className="toggle-label">{option.label}</span>
+										<Switch
+											id={option.id}
+											name={option.id}
+											ariaLabelledBy={optionLabelId}
+											checked={checked}
+											disabled={!isEnabled}
+											dataOptionName={option.name}
+											onChange={(event) => {
+												actions.toggleOption(option.name, event.currentTarget.checked);
+											}}
+										/>
+									</div>
+									<HelpBubble optionId={option.id} label={option.label} helpText={option.helpText} />
+								</div>
+							);
+						})}
+					</form>
+				</section>
+
+				<section className="status-copy-panel">
 					<dl className="meta" id="meta">
 						<div className="meta-script-name">
 							<dt>Name</dt>
@@ -156,40 +150,46 @@ export function ControlsPanel(): React.JSX.Element {
 							{' '}for the BotC App to accept it.
 						</p>
 					) : null}
-				</section>
 
-				<section className="panel options-panel">
-					<p className="eyebrow">Options</p>
-					<form className="copy-form">
-						{GENERATION_OPTIONS.map((option) => {
-							const checked = options[option.name];
-							const isEnabled = optionIsEnabled(option.name, options);
-							const optionLabelId = `${option.id}-label`;
-
-							return (
-								<div
-									key={option.id}
-									className={`toggle ${isEnabled ? '' : 'is-disabled'}`}
-									data-dependencies={option.dependsOn?.join(',')}
-								>
-									<div className="toggle-main">
-										<span id={optionLabelId} className="toggle-label">{option.label}</span>
-										<Switch
-											id={option.id}
-											name={option.id}
-											ariaLabelledBy={optionLabelId}
-											checked={checked}
-											disabled={!isEnabled}
-											dataOptionName={option.name}
-											onChange={(event) => {
-												actions.toggleOption(option.name, event.currentTarget.checked);
-											}}
-										/>
-									</div>
-									<HelpBubble optionId={option.id} label={option.label} helpText={option.helpText} />
-								</div>
-							);
-						})}
+					<form id="copy-form" className="copy-form" onSubmit={onSubmit}>
+						<div className="actions">
+							<button
+								id="reset-button"
+								type="button"
+								className="danger"
+								disabled={loading}
+								onClick={onReset}
+							>
+								Reset
+							</button>
+							<button
+								id="reload-button"
+								type="button"
+								className="secondary"
+								disabled={loading}
+								onClick={onReload}
+							>
+								Reload
+							</button>
+							<button
+								id="copy-button"
+								type="submit"
+								disabled={loading}
+								aria-describedby={charactersToRemove > 0 ? 'script-size-warning' : undefined}
+							>
+								{charactersToRemove > 0 ? (
+									<svg
+										className="copy-warning-icon"
+										viewBox="0 0 24 24"
+										aria-hidden="true"
+									>
+										<path d="M12 3 2.5 20h19L12 3Z" />
+										<path d="M12 9v5M12 17.5v.5" />
+									</svg>
+								) : null}
+								Copy script to clipboard
+							</button>
+						</div>
 					</form>
 				</section>
 			</div>

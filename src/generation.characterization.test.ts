@@ -299,10 +299,11 @@ describe('generation characterization fixtures', () => {
 		) as ScriptFile;
 		expect(getMetaEntry(duplicatePayload).bootlegger.some((line) => line.includes('Duplicate characters might be in play.'))).toBe(true);
 
-		const spiritPayload = JSON.parse(
-			buildExportedScript(selected, buildTestOptions({ addSpiritOfIvory: true }), catalog),
+		const extraEvilPayload = JSON.parse(
+			buildExportedScript(selected, buildTestOptions({ allowMultipleExtraEvil: true }), catalog),
 		) as ScriptFile;
-		expect(hasCharacter(spiritPayload, 'spiritofivory')).toBe(true);
+		expect(hasCharacter(defaultPayload, 'spiritofivory')).toBe(true);
+		expect(hasCharacter(extraEvilPayload, 'spiritofivory')).toBe(false);
 
 		const alejoPayload = JSON.parse(
 			buildExportedScript(selected, buildTestOptions({ alejoRules: true }), catalog),
@@ -311,7 +312,7 @@ describe('generation characterization fixtures', () => {
 		expect(snake?.firstNight).toBe(1);
 	});
 
-	it('fixture: the Demon no-bluffs rule is included by default and can be disabled', async () => {
+	it('fixture: the Demon receives no bluffs by default and can be given them', async () => {
 		const catalog = await loadFixtureData();
 		const selectedCharacterIds = new Set(['chef']);
 
@@ -319,13 +320,13 @@ describe('generation characterization fixtures', () => {
 			{ selectedCharacterIds, options: defaultGenerationOptions() },
 			catalog,
 		).script;
-		const disabledPayload = generate(
-			{ selectedCharacterIds, options: buildTestOptions({ noDemonBluffs: false }) },
+		const bluffsPayload = generate(
+			{ selectedCharacterIds, options: buildTestOptions({ giveDemonBluffs: true }) },
 			catalog,
 		).script;
 
 		expect(getMetaEntry(defaultPayload).bootlegger).toContain('The Demon receives no bluffs.');
-		expect(getMetaEntry(disabledPayload).bootlegger).not.toContain('The Demon receives no bluffs.');
+		expect(getMetaEntry(bluffsPayload).bootlegger).not.toContain('The Demon receives no bluffs.');
 	});
 
 	it('fixture: official -> greedy -> greedier precedence with blank tombstones and off-script target retention', () => {

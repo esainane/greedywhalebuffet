@@ -33,11 +33,6 @@
 	.controls-content {
 		grid-template-columns: minmax(0, 1fr);
 	}
-
-	.options-panel {
-		justify-self: stretch;
-		width: 100%;
-	}
 }
 
 @media (min-width: 641px) and (max-width: 1023px) {

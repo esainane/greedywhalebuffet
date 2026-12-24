@@ -16,10 +16,10 @@ describe('deriveGreedyDifferences', () => {
 		});
 
 		const withNoBluffs = deriveGreedyDifferences(catalog, {
-			generationOptions: buildTestOptions({ noDemonBluffs: true }),
+			generationOptions: buildTestOptions({ giveDemonBluffs: false }),
 		});
 		const withBluffs = deriveGreedyDifferences(catalog, {
-			generationOptions: buildTestOptions({ noDemonBluffs: false }),
+			generationOptions: buildTestOptions({ giveDemonBluffs: true }),
 		});
 
 		expect(withNoBluffs[0]?.greedyAbility).toBe('Greedy ability.');
@@ -45,14 +45,14 @@ describe('deriveGreedyDifferences', () => {
 
 		const differences = deriveGreedyDifferences(catalog, {
 			showNonAbilityDifferences: true,
-			generationOptions: buildTestOptions({ noDemonBluffs: false, alejoRules: true }),
+			generationOptions: buildTestOptions({ giveDemonBluffs: true, alejoRules: true }),
 		});
 
 		expect(differences.map((entry) => entry.character.id)).toEqual(['snakecharmer', 'choirboy']);
 		expect(differences[0]).toMatchObject({ officialFirstNight: 2, greedyFirstNight: 1 });
 		expect(deriveGreedyDifferences(catalog, {
 			showNonAbilityDifferences: true,
-			generationOptions: buildTestOptions({ noDemonBluffs: true }),
+			generationOptions: buildTestOptions({ giveDemonBluffs: false }),
 		}).map((entry) => entry.character.id)).toEqual(['summoner', 'choirboy']);
 	});
 

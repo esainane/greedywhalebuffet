@@ -3,10 +3,10 @@ import type { GenerationRule } from './types.js';
 const NO_DEMON_BLUFFS = 'The Demon receives no bluffs.';
 const SUMMONER_PREFIX = 'You get 3 bluffs. ';
 
-export const noDemonBluffsRule: GenerationRule = {
-	name: 'demonReceivesNoBluffs',
+export const giveDemonBluffsRule: GenerationRule = {
+	name: 'giveDemonBluffs',
 	apply({ workspace, options }) {
-		if (options.noDemonBluffs || !workspace.meta.bootlegger) {
+		if (!options.giveDemonBluffs || !workspace.meta.bootlegger) {
 			return;
 		}
 

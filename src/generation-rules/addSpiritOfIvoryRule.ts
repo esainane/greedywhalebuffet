@@ -6,7 +6,7 @@ const SPIRIT_OF_IVORY_ID = 'spiritofivory';
 export const addSpiritOfIvoryRule: GenerationRule = {
 	name: 'addSpiritOfIvory',
 	apply({ workspace, options }) {
-		if (!options.addSpiritOfIvory) {
+		if (options.allowMultipleExtraEvil) {
 			return;
 		}
 

@@ -34,7 +34,7 @@
 	display: block;
 	width: 100%;
 	text-align: left;
-	border-radius: 0;
+	border-radius: var(--radius-control);
 	padding: 0.65rem 0.75rem;
 	border: 1px solid transparent;
 	box-shadow: none;
@@ -63,9 +63,9 @@
 .section-nav-link.is-active,
 .section-nav-chip.is-active,
 .section-nav-sheet-link.is-active {
-	border-color: var(--accent-light);
-	background: color-mix(in srgb, var(--accent-light) 22%, var(--surface));
-	color: var(--accent-strong);
+	border-color: var(--gold);
+	background: color-mix(in srgb, var(--gold) 22%, var(--surface));
+	color: var(--gold-accent);
 }
 
 .section-nav-link.has-new-changes,
@@ -75,9 +75,9 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.6rem;
-	border-color: var(--accent-strong);
-	color: var(--accent-strong);
-	background: color-mix(in srgb, var(--accent-strong) 15%, var(--surface));
+	border-color: var(--gold-accent);
+	color: var(--gold-accent);
+	background: color-mix(in srgb, var(--gold-accent) 15%, var(--surface));
 }
 
 .section-nav-new-indicator {
@@ -106,7 +106,6 @@
 .section-nav-chip {
 	width: auto;
 	white-space: nowrap;
-	border-radius: var(--radius-pill);
 	padding: 0.6rem 0.9rem;
 	font-size: 0.84rem;
 }
@@ -157,7 +156,6 @@
 .section-nav-close {
 	margin-top: 0.35rem;
 	text-align: center;
-	border-radius: var(--radius-pill);
 	border-color: var(--surface-border);
 }
 

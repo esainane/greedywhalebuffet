@@ -245,7 +245,6 @@ export function ChangelogModal(props: ChangelogModalProps): React.JSX.Element | 
 						<p>Could not load the changelog: {loadError}</p>
 						<button
 							type="button"
-							className="secondary"
 							onClick={() => {
 								setLoadState('loading');
 								setLoadError(null);

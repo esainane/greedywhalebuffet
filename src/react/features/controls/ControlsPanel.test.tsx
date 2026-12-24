@@ -7,6 +7,7 @@ import { ControlsPanel } from './ControlsPanel.js';
 
 const mocks = vi.hoisted(() => ({
 	exportedEntryCount: 0,
+	toggleOption: vi.fn(),
 }));
 
 vi.mock('../../context/AppContext.js', () => ({
@@ -14,7 +15,7 @@ vi.mock('../../context/AppContext.js', () => ({
 		copyToClipboard: async () => {},
 		reload: async () => {},
 		resetPreferences: () => {},
-		toggleOption: () => {},
+		toggleOption: mocks.toggleOption,
 	}),
 }));
 
@@ -46,8 +47,6 @@ describe('ControlsPanel script size warning', () => {
 		expect(html).not.toContain('id="script-size-warning"');
 		expect(html).not.toContain('class="copy-warning-icon"');
 		expect(html).not.toContain('aria-describedby="script-size-warning"');
-		expect(html).toContain('id="no-demon-bluffs"');
-		expect(html).toContain('The Demon receives no bluffs');
 	});
 
 	it('reports how many characters must be removed from an oversized script', () => {

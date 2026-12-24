@@ -14,7 +14,7 @@ const state = {
 			{ id: 'summoner', name: 'Summoner', team: 'minion', ability: 'You get 3 bluffs. Official ability.' },
 		],
 	}),
-	options: buildTestOptions({ noDemonBluffs: true }),
+	options: buildTestOptions({ giveDemonBluffs: false }),
 };
 
 vi.mock('../../context/selectors.js', () => ({
@@ -31,14 +31,14 @@ afterEach(cleanup);
 
 describe('GreedyReferencePanel', () => {
 	it('updates the displayed differences when generation options change', () => {
-		state.options = buildTestOptions({ noDemonBluffs: true });
+		state.options = buildTestOptions({ giveDemonBluffs: false });
 		const { container, rerender } = render(<GreedyReferencePanel />);
 		const removedText = () => [...container.querySelectorAll('#section-greedy-characters .diff-removed')]
 			.map((element) => element.textContent).join('');
 
 		expect(removedText()).toContain('You get 3 bluffs.');
 
-		state.options = buildTestOptions({ noDemonBluffs: false });
+		state.options = buildTestOptions({ giveDemonBluffs: true });
 		rerender(<GreedyReferencePanel />);
 		expect(removedText()).not.toContain('You get 3 bluffs.');
 		expect(container.querySelector('#section-greedy-characters')?.textContent).toContain('You get 3 bluffs.');

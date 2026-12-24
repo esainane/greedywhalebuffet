@@ -7,20 +7,30 @@
 
 .controls-content {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, min(420px, 50%)) minmax(0, 1fr);
 	gap: 1.25rem;
 	align-items: start;
 }
 
-.status-copy-panel,
 .options-panel {
 	display: grid;
 	gap: 1rem;
 }
 
-.options-panel {
-	justify-self: end;
-	width: min(100%, 420px);
+/* Match the options panel's height, so that the actions finish in the bottom right corner. */
+.status-copy-panel {
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+	gap: 1rem;
+}
+
+.status-copy-panel #copy-form {
+	margin-top: auto;
+}
+
+.status-copy-panel .actions {
+	justify-content: flex-end;
 }
 
 .copy-form {
@@ -34,11 +44,11 @@
 	justify-content: space-between;
 	gap: 1rem;
 	padding: 0.6rem 0 0.6rem 0.9rem;
-	border-left: 3px solid var(--gold-muted);
+	border-left: 3px solid var(--teal-muted);
 }
 
 .toggle:has(input:checked) {
-	border-left-color: var(--accent-light);
+	border-left-color: var(--gold-accent);
 }
 
 .toggle.is-disabled {
@@ -102,16 +112,17 @@
 }
 
 .switch input:checked + .slider {
-	background: var(--accent-light);
-	border-color: transparent;
+	background: var(--gold-button-start);
+	border-color: var(--gold-accent);
 }
 
 .switch input:checked + .slider::before {
+	background: var(--button-text);
 	transform: translateX(1.2rem);
 }
 
 .switch input:focus-visible + .slider {
-	outline: 2px solid var(--accent-strong);
+	outline: 2px solid var(--gold-accent);
 	outline-offset: 2px;
 }
 
@@ -148,7 +159,7 @@
 .help-tooltip {
 	position: fixed;
 	padding: 0.7rem 0.85rem;
-	border-radius: 12px;
+	border-radius: var(--radius-control);
 	background: var(--bg-strong);
 	border: 1px solid var(--panel-border);
 	color: var(--text);
@@ -171,19 +182,29 @@
 button {
 	appearance: none;
 	border: 1px solid var(--gold-muted);
-	border-radius: var(--radius-pill);
-	padding: 0.9rem 1.25rem;
+	border-radius: var(--radius-control);
+	padding: 0.65rem 1rem;
 	font: inherit;
 	font-weight: 700;
 	cursor: pointer;
 	color: var(--button-text);
-	background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+	background: linear-gradient(180deg, var(--gold-button-start), var(--gold-button-end));
 	transition: transform 160ms ease, opacity 160ms ease;
 }
 
-button:hover,
+button:hover:where(:not(:disabled)),
 button:focus-visible {
 	transform: translateY(-1px);
+}
+
+button:focus-visible {
+	outline: 2px solid var(--gold-accent);
+	outline-offset: 2px;
+}
+
+button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
 }
 
 button.secondary {
@@ -194,13 +215,9 @@ button.secondary {
 }
 
 button.danger {
-	color: var(--danger-button-text);
-	background: linear-gradient(135deg, var(--danger-button-start), var(--danger-button-end));
-}
-
-button.danger:hover,
-button.danger:focus-visible {
-	opacity: 0.94;
+	color: var(--danger);
+	background: var(--surface);
+	border-color: currentColor;
 }
 
 .copy-warning-icon {
@@ -224,7 +241,7 @@ button.danger:focus-visible {
 
 .meta div {
 	padding: 0.7rem 0.85rem;
-	border-radius: 18px;
+	border-radius: var(--radius-control);
 	background: var(--surface);
 	min-width: 8rem;
 	width: fit-content;
@@ -253,7 +270,7 @@ button.danger:focus-visible {
 .status {
 	margin: 0;
 	padding: 0.9rem 1rem;
-	border-radius: 16px;
+	border-radius: var(--radius-control);
 	background: rgba(13, 107, 95, 0.1);
 	color: var(--accent-strong);
 }

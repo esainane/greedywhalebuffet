@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { defaultGenerationOptions } from '../options.js';
 import { loadPreferences } from './services.js';
 import type { PreferencesRepository } from './ports.js';
 
@@ -45,7 +46,7 @@ describe('preferences service', () => {
 		const saved = getSavedValues();
 		expect(saved).toHaveLength(1);
 		expect(JSON.parse(saved[0])).toMatchObject({
-			version: 5,
+			version: 6,
 			options: expect.any(Object),
 			bannedCharacterIds: ['po', 'recluse', 'goblin'],
 			greedierSortBySet: false,
@@ -92,7 +93,7 @@ describe('preferences service', () => {
 			'snakecharmer',
 		]);
 		expect(JSON.parse(getSavedValues()[0])).toMatchObject({
-			version: 5,
+			version: 6,
 			bannedCharacterIds: [
 				'alchemist',
 				'engineer',
@@ -124,7 +125,7 @@ describe('preferences service', () => {
 		expect(result.preferences.bannedCharacterIds).toEqual(['loric_a', 'organgrinder']);
 		expect(result.preferences.greedierLoricDefaultsApplied).toBe(false);
 		expect(JSON.parse(getSavedValues()[0])).toMatchObject({
-			version: 5,
+			version: 6,
 			bannedCharacterIds: ['loric_a', 'organgrinder'],
 			greedierLoricDefaultsApplied: false,
 		});
@@ -151,7 +152,7 @@ describe('preferences service', () => {
 		]);
 		expect(result.preferences.greedierLoricDefaultsApplied).toBe(true);
 		expect(JSON.parse(getSavedValues()[0])).toMatchObject({
-			version: 5,
+			version: 6,
 			bannedCharacterIds: ['damsel', 'po', 'goblin', 'organgrinder'],
 			greedierLoricDefaultsApplied: true,
 		});
@@ -160,7 +161,7 @@ describe('preferences service', () => {
 	it('does not rename IDs already stored at the current version', () => {
 		const { repository, getSavedValues } = createInMemoryPreferencesRepository(
 			JSON.stringify({
-				version: 5,
+				version: 6,
 				bannedCharacterIds: ['damsel'],
 			}),
 		);
@@ -179,7 +180,51 @@ describe('preferences service', () => {
 		}));
 		const result = loadPreferences(repository);
 		expect(result.preferences.bannedCharacterIds).toEqual(['alchemist', 'snakecharmer', 'damsel', 'homebrewcustom']);
-		expect(JSON.parse(getSavedValues()[0]).version).toBe(5);
+		expect(JSON.parse(getSavedValues()[0]).version).toBe(6);
+	});
+
+	it.each([undefined, 1, 2, 3, 4, 5])('inverts the options whose meaning was reversed in v6 when migrating from version %s', (version) => {
+		const migrate = (options: Record<string, unknown>) => {
+			const { repository, getSavedValues } = createInMemoryPreferencesRepository(
+				JSON.stringify({ version, options }),
+			);
+			const result = loadPreferences(repository);
+			expect(result.migrated).toBe(true);
+			expect(result.error).toBeNull();
+
+			const saved = JSON.parse(getSavedValues()[0]);
+			expect(saved.version).toBe(6);
+			expect(saved.options).toEqual(result.preferences.options);
+			return result.preferences.options;
+		};
+
+		expect(migrate({ addSpiritOfIvory: false, noDemonBluffs: true, alejoRules: false })).toEqual({
+			...defaultGenerationOptions(),
+			allowMultipleExtraEvil: true,
+			giveDemonBluffs: false,
+			alejoRules: false,
+		});
+		expect(migrate({ addSpiritOfIvory: true, noDemonBluffs: false })).toEqual({
+			...defaultGenerationOptions(),
+			allowMultipleExtraEvil: false,
+			giveDemonBluffs: true,
+		});
+		expect(migrate({ addSpiritOfIvory: 'no' })).toEqual(defaultGenerationOptions());
+		expect(migrate({})).toEqual(defaultGenerationOptions());
+	});
+
+	it('leaves the reversed options alone once stored at the current version', () => {
+		const { repository, getSavedValues } = createInMemoryPreferencesRepository(JSON.stringify({
+			version: 6,
+			options: { allowMultipleExtraEvil: true, giveDemonBluffs: false },
+		}));
+
+		const result = loadPreferences(repository);
+
+		expect(result.migrated).toBe(false);
+		expect(result.preferences.options.allowMultipleExtraEvil).toBe(true);
+		expect(result.preferences.options.giveDemonBluffs).toBe(false);
+		expect(getSavedValues()).toHaveLength(0);
 	});
 
 	it('falls back to defaults and surfaces a parse error for malformed data', () => {

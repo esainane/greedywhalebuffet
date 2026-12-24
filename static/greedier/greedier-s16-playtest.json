@@ -1,0 +1,203 @@
+[
+  {
+    "id": "finnickodair",
+    "name": "Finnick Odair Ω",
+    "team": "Townsfolk",
+    "ability": "Each night, choose a player (different from last night). You learn whether they are a Townsfolk, Outsider, Minion, or Demon. However, the first time you choose an evil player, you learn a false character type.",
+    "firstNightReminder": "Wake Finnick and tell them to choose a player. Tell them the character type of the chosen player and mark them with the Chosen Last Night reminder token. If they choose an evil player, tell them the wrong character type.",
+    "otherNightReminder": "Wake Finnick and tell them to choose a player (different from last night). Tell them the character type of the chosen player and mark them with the Chosen Last Night reminder token. If they choose an evil player for the first time, tell them the wrong character type.",
+    "reminders": ["Chosen", "Chosen Last Night"],
+    "otherNight": 40,
+    "setup": false,
+    "flavor": "Would you like an ice cube?"
+  },
+  {
+    "id": "insomniachbc",
+    "name": "Insomniac Ω",
+    "team": "townsfolk",
+    "ability": "You start knowing how many evil players wake at night due to their own ability.",
+    "fisrtNightReminder": "Give a finger signal.",
+    "reminders": ["Wakes", "Wakes", "Wakes", "Wakes", "Wakes"],
+    "setup": false,
+    "otherNight": 75,
+    "flavor": "Does anyone have some zolpidem?"
+  },
+  {
+    "id": "scrutineerhbc",
+    "name": "Scrutineer Ω",
+    "team": "townsfolk",
+    "ability": "Each night*, choose a player (not yourself): learn if they had voted for evil player(s) yesterday.",
+    "otherNightReminder": "Wake the Scrutineer. They choose a player (not themselves). Show them YES or NO.",
+    "setup": false,
+    "reminders": [],
+    "otherNight": 64,
+    "flavor": "I remember every hand that was raised. Every name that was condemned. And every face that smiled afterwards."
+  },
+  {
+    "id": "shamanhbc",
+    "name": "Shaman Ω",
+    "team": "townsfolk",
+    "ability": "Each day, you may visit the Storyteller to learn a message said the previous night or day by a person watching the game.",
+    "otherNight": 40,
+    "reminders": [],
+    "setup": false,
+    "flavor": "May the words of the unheard guide us to prosperity."
+  },
+  {
+    "id": "tinsmithhbc",
+    "name": "Tinsmith Ω",
+    "team": "Townsfolk",
+    "ability": "Each night, choose a player (not yourself). Players you have chosen can’t be subsequently chosen by evil players at night. (They are asked to pick again.)",
+    "firstNightReminder": "The Tinsmith chooses a player: put a reminder token on that player. If an evil player would subsequently choose that player with an ability at night, tell them to pick again.",
+    "otherNightReminder": "The Tinsmith chooses a player: put a reminder token on that player. If an evil player would subsequently choose that player with an ability at night, tell them to pick again.",
+    "reminders": ["Safe", "Safe", "Safe", "Safe", "Safe", "Safe", "Safe"],
+    "setup": false,
+    "firstNight": 20,
+    "flavor": "Put this above your door so evil may be turned aside."
+  },
+  {
+    "id": "anxietyhbc",
+    "name": "Anxiety Ω",
+    "team": "outsider",
+    "ability": "You think you are a not in play Minion, but you are not. Minions know who you are & what you choose at night. You have that ability, but you are poisoned if an evil player is poisoned due to this.",
+    "firstNightReminder": "Do whatever satisfies the minion they see.",
+    "reminders": ["is Anxious"],
+    "otherNight": 8,
+    "setup": false,
+    "flavor": "I'm done fine you don't have to worry about me, Idon'tknowwhyyouevenwould?"
+  },
+  {
+    "id": "blackswanhbc",
+    "name": "Black Swan Ω",
+    "team": "outsider",
+    "ability": "Each night, you gain a not-in-play ability until dusk & might turn alignment, even if dead.",
+    "firstNightReminder": "Show the Black Swan their ability. Do whatever is necessary for their ability. They may be informed their alignment changes.",
+    "otherNightReminder": "Show the Black Swan their ability. Do whatever is necessary for their ability. They may be informed their alignment changes.",
+    "reminders": [],
+    "otherNight": 40,
+    "setup": false,
+    "flavor": "I am different, just like you."
+  },
+  {
+    "id": "crusaderhbc",
+    "name": "Crusader Ω",
+    "team": "outsider",
+    "ability": "Good players who nominate or vote on themselves might be drunk until dawn.",
+    "reminders": [],
+    "setup": false,
+    "flavor": "I’m fine to die… this’ll make you think I’m good right?"
+  },
+  {
+    "id": "omenhbc",
+    "name": "Omen Ω",
+    "team": "outsider",
+    "ability": "Each night*, choose a player (different to previous nights). If you choose a Demon, your team loses if a demon isn't executed or killed today.",
+    "otherNightReminder": "The Omen chooses a new player. If they choose a Demon, mark 'Last Day'. If the Demon is executed or dies, and the game doesn't end, remove this token.",
+    "reminders": ["Last Day"],
+    "setup": false,
+    "firstNight": 70,
+    "otherNight": 70,
+    "flavor": "Of all the wonders that I yet have heard, it seems to me most strange that men should fear, seeing that death, a necessary end, will come when it will come."
+  },
+{
+    "id": "executionerhbc",
+    "name": "Minion Ω",
+    "team": "minion",
+    "ability": "Each night, pick a player if they are executed the next day you learn info that can help your team that night. You can not nominate your target.",
+    "firstNightReminder": "The Executioner chooses a player.",
+    "reminders": ["Chosen", "Information Tonight"],
+    "otherNight": 40,
+    "setup": false,
+    "flavor": "The gossip you get from those you kill is surprisingly, interesting."
+  },
+  {
+    "id": "hasturhbc",
+    "name": "Hastur Ω",
+    "team": "minion",
+    "ability": "1 Townsfolk per Minion is poisoned until a good player names you for the 1st time; an evil player restores all poison instead. 1 good player knows Hastur is in play.",
+    "firstNightReminder": "Wake the player marked *KNOW* & show the Hastur token. :reminder:",
+    "reminders": ["Know", "Poisoned", "Poisoned", "Poisoned", "Poisoned", "Called", "Called", "Called", "Called", "Called", "Called", "Called", "Called", "Called", "Called", "Called", "Called", "Called", "Called", "Called"],
+    "setup": false,
+    "firstNight": 34,
+    "flavor": "Trust comes in time, and I am so very old."
+  },
+  {
+    "id": "traitorhbc",
+    "name": "Traitor Ω",
+    "team": "minion",
+    "ability": "Each night*, you may choose a good player ; you can give them 1 of 2 options to happen this same night. The storyteller might ask you to reconsider your options. If this happens a third time, skip them.",
+    "otherNightReminder": "The Traitor might choose a player. Wake the target. Show the **This character selected you** token, the Traitor token, and the options given. Do whatever needs to be done to carry out the chosen option. Tell them to reconsider if it ruins the game's balance or isn't helpful to their team. If this happens a third time, put them back to sleep.",
+    "reminders": ["Skip"],
+    "otherNight": 40,
+    "setup": false,
+    "flavor": "It's only a bribe if you accept one of the options. Oh, wait..."
+  },
+{
+    "id": "truthbearerhbc",
+    "name": "Truthbearer Ω",
+    "team": "minion",
+    "ability": "On your first night, pick a player. If the chosen player is not 'mad' about being their actual role, or if they are 'mad' about being chosen by the Truthbearer, they might be executed.",
+    "firstNightReminder": "The Truthbearer chooses a player. Wake the target. Show the THIS PLAYER SELECTED YOU token and the Truthbearer token.",
+    "reminders": ["Poisoned", "Dead"],
+    "otherNight": 40,
+    "setup": false,
+    "flavor": "It is the best policy, after all."
+  },
+
+  {
+    "id": "spirithbc",
+    "name": "Spirit Ω",
+    "team": "demon",
+    "ability": "After your 1st 3 days alive or 2 days dead, evil wins. All players know this. The 1st time you are executed a Minion becomes 'The Demon'.",
+    "reminders": ["Day 1", "Day 2", "Day 3", "is the Demon"],
+    "setup": false,
+    "firstNight": 100,
+    "otherNight": 100,
+    "flavor": "Whatever kills you, makes you stronger."
+  },  
+  {
+    "id": "yaoquaihbc",
+    "name": "Yaoquai Ω",
+    "team": "demon",
+    "ability": "Each night, 1 good player has this token and is poisoned. Each night* minions decide on who dies. Evil wins if the Demon dies & loses otherwise. [+1 Minion]",
+    "firstNightReminder": "Wake the Minions, show them the Yaoguai token. Put the Minions to sleep. Wake the target. Show the *YOU ARE* & Yaoguai token, mark them with poisoned :reminder:.",
+    "otherNightReminder": "Wake the Minions. They choose a player. :reminder: Put the Minions to sleep. Wake the target. Show the *YOU ARE* & Yaoguai tokens.",
+    "reminders": ["Dead", "is the Demon", "Poisoned"],
+    "otherNight": 40,
+    "setup": false,
+    "flavor": "我哋會揀你嘅身體嚟自己用"
+  },
+  {
+    "id": "liaisonhbc",
+    "name": "Liaison Ω",
+    "team": "traveller",
+    "ability": "You are dead and have no vote.",
+    "reminders": [],
+    "setup": false,
+    "flavor": "Learn to sit back and observe. Not everything needs a reaction."
+  },
+  
+  {
+    "id": "wackyinflatablearmtubeguyhbc",
+    "name": "Wacky Inflatable Arm Tube Guy Ω",
+    "team": "loric",
+    "ability": "If votes are tied when nominations close, all tied nominees are executed.",
+    "reminders": ["Tied", "Tied", "Tied", "Tied"],
+    "setup": false,
+    "firstNight": 70,
+    "otherNight": 70,
+    "flavor": "Whoooralaralaralalawo! Whaaahoo! Ra-ra-ra-ra-ra-wa-wa, WAAOOOH!"
+  },
+  {
+    "id": "yarkhbc",
+    "name": "Yark Ω",
+    "team": "loric",
+    "ability": "The Storyteller makes a public statement about the game each day. At night*, Minions & Demons may choose someone to help create the statement, but a good player might learn this.",
+    "firstNightReminder": "Wake each Minion & Demon separately. Each may choose a player. Put them to sleep. Wake the target and show them the **THIS CHARACTER SELECTED YOU** & Yark tokens. They might help create tomorrow's statement. If a player is marked **KNOW**, wake them & show the Yark token.",
+    "otherNightReminder": "Wake each Minion & Demon separately. Each may choose a player. Put them to sleep. Wake the target and show them the **THIS CHARACTER SELECTED YOU** & Yark tokens. They might help create tomorrow's statement. If a player is marked **KNOW**, wake them & show the Yark token.",
+    "reminders": ["Sinker", "Know"],
+    "setup": false,
+    "otherNight": 50,
+    "flavor": "Don't get barmy thinking about it. Believing all of the howl will drive you mad."
+  }
+]

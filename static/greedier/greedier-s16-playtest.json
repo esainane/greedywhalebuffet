@@ -2,7 +2,7 @@
   {
     "id": "finnickodair",
     "name": "Finnick Odair Ω",
-    "team": "Townsfolk",
+    "team": "townsfolk",
     "ability": "Each night, choose a player (different from last night). You learn whether they are a Townsfolk, Outsider, Minion, or Demon. However, the first time you choose an evil player, you learn a false character type.",
     "firstNightReminder": "Wake Finnick and tell them to choose a player. Tell them the character type of the chosen player and mark them with the Chosen Last Night reminder token. If they choose an evil player, tell them the wrong character type.",
     "otherNightReminder": "Wake Finnick and tell them to choose a player (different from last night). Tell them the character type of the chosen player and mark them with the Chosen Last Night reminder token. If they choose an evil player for the first time, tell them the wrong character type.",
@@ -16,7 +16,7 @@
     "name": "Insomniac Ω",
     "team": "townsfolk",
     "ability": "You start knowing how many evil players wake at night due to their own ability.",
-    "fisrtNightReminder": "Give a finger signal.",
+    "firstNightReminder": "Give a finger signal.",
     "reminders": ["Wakes", "Wakes", "Wakes", "Wakes", "Wakes"],
     "setup": false,
     "otherNight": 75,
@@ -46,7 +46,7 @@
   {
     "id": "tinsmithhbc",
     "name": "Tinsmith Ω",
-    "team": "Townsfolk",
+    "team": "townsfolk",
     "ability": "Each night, choose a player (not yourself). Players you have chosen can’t be subsequently chosen by evil players at night. (They are asked to pick again.)",
     "firstNightReminder": "The Tinsmith chooses a player: put a reminder token on that player. If an evil player would subsequently choose that player with an ability at night, tell them to pick again.",
     "otherNightReminder": "The Tinsmith chooses a player: put a reminder token on that player. If an evil player would subsequently choose that player with an ability at night, tell them to pick again.",
@@ -101,7 +101,7 @@
   },
 {
     "id": "executionerhbc",
-    "name": "Minion Ω",
+    "name": "Executioner Ω",
     "team": "minion",
     "ability": "Each night, pick a player if they are executed the next day you learn info that can help your team that night. You can not nominate your target.",
     "firstNightReminder": "The Executioner chooses a player.",
@@ -179,7 +179,7 @@
   
   {
     "id": "wackyinflatablearmtubeguyhbc",
-    "name": "Wacky Inflatable Arm Tube Guy Ω",
+    "name": "WackyInflatableArmTubeGuyΩ",
     "team": "loric",
     "ability": "If votes are tied when nominations close, all tied nominees are executed.",
     "reminders": ["Tied", "Tied", "Tied", "Tied"],

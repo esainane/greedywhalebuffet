@@ -111,6 +111,11 @@
       "kind": "roles",
       "path": "./greedier/greedier-s15.json",
       "sourceSet": 15
+    },
+    {
+      "kind": "roles",
+      "path": "./greedier/greedier-s16-playtest.json",
+      "sourceSet": 16
     }
   ]
 }
